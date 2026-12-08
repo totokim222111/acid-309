@@ -10,6 +10,7 @@ import { V4_PRESETS } from '../src/v4/v4-presets.js';
 import { buildLlmPrompt } from '../src/v4/v4-prompt.js';
 import { compileToTimeline, renderSf2Tracks, trackControls } from '../src/v4/v4-compiler.js';
 import { exportV4Midi } from '../src/v4/v4-midi.js';
+import { DEFAULT_MP3_BITRATE, encodeStereoMp3 } from '../src/v4/v4-mp3.js';
 import { encodeStereoWav, limitStereo, measureStereoMetrics, mixStems } from '../src/v4/v4-wav.js';
 import { startHttpServer } from '../src/server/http-server.js';
 
@@ -216,9 +217,10 @@ test('HTTP v4 presets, prompt, validation, v3 live route, source ESM, SSE isolat
   assert.match(v4Index, /\/v4\/v4-app\.js/);
   assert.match(v4Index, /LLM 요청문 복사/);
   assert.equal((await get('/v4-core/v4-schema.js')).status, 200);
+  assert.equal((await get('/v4-core/v4-mp3.js')).status, 200);
   assert.equal((await get('/v4-core/folder%2fv4-schema.js')).status, 404);
   for (const path of ['/v4/vendor/v4-engine.bundle.js', '/v4/vendor/wasm/wasm-offline-worker.js',
-    '/v4/vendor/wasm/wasm/engine.wasm', '/v4/vendor/soundfonts/GeneralUser-GS.sf2']) {
+    '/v4/vendor/wasm/wasm/engine.wasm', '/v4/vendor/wasm/mp3.wasm', '/v4/vendor/soundfonts/GeneralUser-GS.sf2']) {
     const asset = await get(path, { method: 'HEAD' });
     assert.equal(asset.status, 200);
     assert.match(asset.headers.get('cache-control'), /public, max-age=86400, immutable/);
@@ -237,4 +239,41 @@ test('HTTP v4 presets, prompt, validation, v3 live route, source ESM, SSE isolat
   const event = await reader.read();
   assert.match(new TextDecoder().decode(event.value), /event: ready/);
   await reader.cancel();
+});
+
+test('MP3 export encodes valid 192kbps 48kHz stereo MPEG-1 Layer III frames via vendored LAME WASM', async () => {
+  assert.equal(DEFAULT_MP3_BITRATE, 192);
+  const wasmBytes = await readFile(new URL('../public/v4/vendor/wasm/mp3.wasm', import.meta.url));
+  const sr = 48000;
+  const frames = sr * 2; // 2 seconds stereo
+  const left = new Float32Array(frames);
+  const right = new Float32Array(frames);
+  for (let i = 0; i < frames; i++) {
+    left[i] = 0.35 * Math.sin((2 * Math.PI * 440 * i) / sr);
+    right[i] = 0.35 * Math.sin((2 * Math.PI * 554.37 * i) / sr);
+  }
+  const progress = [];
+  const mp3 = await encodeStereoMp3(left, right, {
+    sampleRate: sr,
+    bitrate: 192,
+    wasmBytes,
+    onProgress: (p) => progress.push(p),
+  });
+  assert.ok(mp3 instanceof Uint8Array);
+  assert.ok(mp3.byteLength > 45000 && mp3.byteLength < 55000, `Expected ~48KB for 2s @ 192kbps, got ${mp3.byteLength}`);
+  assert.equal(progress.at(-1), 1);
+  // Find MPEG-1 Layer III sync header (0xFF 0xFA/0xFB) and verify 192kbps (0xB) & 48kHz (0x1) stereo
+  let headerOffset = -1;
+  for (let i = 0; i < Math.min(mp3.length - 4, 2048); i++) {
+    if (mp3[i] === 0xff && (mp3[i + 1] & 0xfe) === 0xfa) {
+      headerOffset = i;
+      break;
+    }
+  }
+  assert.notEqual(headerOffset, -1, 'MPEG-1 Layer III frame header not found');
+  const b2 = mp3[headerOffset + 2];
+  const b3 = mp3[headerOffset + 3];
+  assert.equal(b2 >> 4, 0x0b, 'MP3 bitrate index must be 0xB (192 kbps)');
+  assert.equal((b2 >> 2) & 0x03, 0x01, 'MP3 sample rate index must be 0x1 (48000 Hz)');
+  assert.notEqual(b3 >> 6, 0x03, 'MP3 channel mode must be stereo/joint-stereo, not mono');
 });

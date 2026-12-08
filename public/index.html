@@ -40,6 +40,7 @@
         </label>
         <button id="btnLoadSf2" class="hw-btn" type="button" title="사용자 SoundFont2(.sf2) 파일로 교체 (기본: GeneralUser-GS.sf2)">SF2 교체</button>
         <input id="sf2FileInput" type="file" accept=".sf2" hidden>
+        <button id="btnDownloadMp3Top" class="hw-btn" type="button" disabled title="192 kbps 48kHz 스테레오 MP3 브라우저 로컬 인코딩 다운로드">MP3 192k</button>
         <button id="btnDownloadWavTop" class="hw-btn hw-btn-accent" type="button" disabled>WAV 다운로드</button>
       </div>
     </header>
@@ -200,6 +201,7 @@
               </div>
               <div class="transport-right">
                 <button id="btnExportWav" class="oled-btn oled-btn-primary mono" type="button" disabled>48kHz WAV</button>
+                <button id="btnExportMp3" class="oled-btn oled-btn-mp3 mono" type="button" disabled title="192 kbps 48kHz 스테레오 MP3 브라우저 로컬 인코딩 다운로드">192k MP3</button>
                 <button id="btnExportMidi" class="oled-btn mono" type="button" disabled>MIDI</button>
                 <button id="btnExportOd" class="oled-btn mono" type="button" disabled title="openDAW 네이티브 프로젝트(.od) 다운로드">.od</button>
               </div>

@@ -1,4 +1,5 @@
 import { OPENDAW_INSTRUMENTS, SF2_PRESETS } from '/v4-core/v4-catalog.js';
+import { DEFAULT_MP3_BITRATE, encodeStereoMp3 } from '/v4-core/v4-mp3.js';
 import { V4_PRESETS } from '/v4-core/v4-presets.js';
 import { buildLlmPrompt } from '/v4-core/v4-prompt.js';
 import { buildFeedbackPrompt, extractJsonFromText, validateAndNormalizeV4Song } from '/v4-core/v4-schema.js';
@@ -539,10 +540,13 @@ function stopPlayback(resetZero = true) {
 
 function updateTransportUI() {
   const ready = Boolean(state.render) && !state.rendering;
+  const mp3Busy = Boolean(state.encodingMp3);
   $('btnPlay').disabled = !ready;
   $('btnStop').disabled = !ready;
   $('btnExportWav').disabled = !ready;
   $('btnDownloadWavTop').disabled = !ready;
+  $('btnExportMp3').disabled = !ready || mp3Busy;
+  $('btnDownloadMp3Top').disabled = !ready || mp3Busy;
   $('btnExportMidi').disabled = !ready;
   $('btnExportOd').disabled = !ready || !state.render?.projectBuffer;
   $('btnPlay').classList.toggle('is-playing', state.playing);
@@ -1141,6 +1145,44 @@ function wireEvents() {
   };
   $('btnExportWav').onclick = handleWavDownload;
   $('btnDownloadWavTop').onclick = handleWavDownload;
+
+  const handleMp3Download = async () => {
+    if (!state.render || !state.song || state.encodingMp3) return;
+    state.encodingMp3 = true;
+    updateTransportUI();
+    const prevOledLabel = $('btnExportMp3').textContent;
+    const prevTopLabel = $('btnDownloadMp3Top').textContent;
+    const prevStatus = $('renderStatus').textContent;
+    $('btnExportMp3').textContent = 'MP3 인코딩…';
+    $('btnDownloadMp3Top').textContent = 'MP3 인코딩…';
+    $('renderStatus').textContent = `192 kbps MP3 인코딩 중… 0%`;
+    try {
+      const master = buildMasterForExport();
+      const mp3Bytes = await encodeStereoMp3(master[0], master[1], {
+        sampleRate: state.render.sampleRate,
+        bitrate: DEFAULT_MP3_BITRATE,
+        onProgress: (frac) => {
+          $('renderStatus').textContent = `192 kbps MP3 인코딩 중… ${Math.round(frac * 100)}%`;
+        },
+      });
+      downloadBlob(mp3Bytes, 'audio/mpeg', `${safeSlug(state.song.title)}.mp3`);
+      $('renderStatus').textContent = `192 kbps MP3 저장 완료 (${(mp3Bytes.byteLength / 1048576).toFixed(2)} MB)`;
+      setTimeout(() => {
+        if (!state.rendering && !state.encodingMp3 && $('renderStatus').textContent.startsWith('192 kbps MP3 저장 완료')) {
+          $('renderStatus').textContent = prevStatus;
+        }
+      }, 3000);
+    } catch (err) {
+      $('renderStatus').textContent = `MP3 인코딩 실패: ${err.message}`;
+    } finally {
+      state.encodingMp3 = false;
+      $('btnExportMp3').textContent = prevOledLabel;
+      $('btnDownloadMp3Top').textContent = prevTopLabel;
+      updateTransportUI();
+    }
+  };
+  $('btnExportMp3').onclick = handleMp3Download;
+  $('btnDownloadMp3Top').onclick = handleMp3Download;
 
   $('btnExportMidi').onclick = () => {
     if (!state.song) return;

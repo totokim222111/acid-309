@@ -1,6 +1,6 @@
 # ACID-309 v4 — JSON LLM Composition Studio
 
-> **길이만 지정하고 자연어로 설명하면, 어떤 LLM이 만든 JSON 곡이든 브라우저 안에서 즉시 48kHz 스튜디오 사운드로 렌더링·재생·WAV 다운로드하는 오픈소스 웹 작곡 스튜디오**
+> **길이만 지정하고 자연어로 설명하면, 어떤 LLM이 만든 JSON 곡이든 브라우저 안에서 즉시 48kHz 스튜디오 사운드로 렌더링·재생·WAV/MP3 다운로드하는 오픈소스 웹 작곡 스튜디오**
 
 - **정적 웹 데모 (Cloudflare Pages · 서버 CPU 0)**: https://acid309.pages.dev/
 - **라이선스**: [GNU AGPL-3.0](LICENSE) · [서드파티 라이선스 고지](THIRD_PARTY_LICENSES.md)
@@ -17,7 +17,7 @@
 ### 2. 전면 JSON 기반 LLM 작곡 워크플로
 1. **곡 길이 지정 + 자연어 서술 → `LLM 요청문 복사`**: `마디(2~128)` 또는 `초(시간)`만 정하고 나머지는 자유롭게 자연어로 입력하면, 자가 완결형 `acid309.v4` JSON 규격·전체 음원 카탈로그·유효한 8마디 하이브리드 예제가 조립되어 복사됩니다.
 2. **LLM 응답 붙여넣기 → 자동 추출·검증·즉시 재생**: 마크다운 설명이나 ```` ```json ```` 코드 블록이 섞인 응답을 그대로 붙여넣어도 자동 추출·검증합니다. 문법 오류나 클리핑/음역 경고 시 **`수정 피드백 복사`**로 LLM에 바로 재요청할 수 있습니다.
-3. **48kHz WAV / MIDI / `.od` 원클릭 다운로드**: 실시간 스템 밸런스(`openDAW` / `SF2` 볼륨·뮤트·솔로)를 반영한 48kHz 스테레오 WAV, SMF Format 1 MIDI, openDAW 네이티브 `.od` 프로젝트를 브라우저에서 즉시 내보냅니다.
+3. **48kHz WAV / 192kbps MP3 / MIDI / `.od` 원클릭 다운로드**: 실시간 스템 밸런스(`openDAW` / `SF2` 볼륨·뮤트·솔로)를 반영한 48kHz 스테레오 WAV, LAME WASM 192kbps 스테레오 MP3, SMF Format 1 MIDI, openDAW 네이티브 `.od` 프로젝트를 브라우저에서 즉시 내보냅니다.
 
 ### 3. 내장 대표 샘플 & 브라우저 로컬 작업 내역
 - **대표 샘플 A / B / C** (16마디 하이브리드 JSON):
@@ -53,7 +53,7 @@ npm run build:pages
 
 ## 디렉터리 구조
 
-- `src/v4/` — `acid309.v4` 카탈로그, 스키마·검증기, LLM 프롬프트 생성기, 대표 샘플·프리셋, 듀얼 엔진 컴파일러, WAV/MIDI 내보내기
+- `src/v4/` — `acid309.v4` 카탈로그, 스키마·검증기, LLM 프롬프트 생성기, 대표 샘플·프리셋, 듀얼 엔진 컴파일러, WAV/MP3/MIDI 내보내기
 - `public/` — V4 메인 UI (`index.html`, `v4/`), V3 303·909 라이브 편집기 (`live/`)
 - `scripts/build-pages-dist.mjs` — Cloudflare Pages 정적 배포 번들 생성기 (SF2 16 MiB 무손실 분할 + `_headers`)
 - `src/server/` — 로컬/Docker 실행용 무의존 HTTP 서버 (`COOP`/`COEP`, V3 API, MCP)
