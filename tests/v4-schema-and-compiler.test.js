@@ -7,7 +7,7 @@ import {
   buildFeedbackPrompt, extractJsonFromText, parseStepPattern, validateAndNormalizeV4Song,
 } from '../src/v4/v4-schema.js';
 import { V4_PRESETS } from '../src/v4/v4-presets.js';
-import { buildLlmPrompt } from '../src/v4/v4-prompt.js';
+import { buildLlmPrompt, buildRevisionPrompt } from '../src/v4/v4-prompt.js';
 import { compileToTimeline, renderSf2Tracks, trackControls } from '../src/v4/v4-compiler.js';
 import { exportV4Midi } from '../src/v4/v4-midi.js';
 import { DEFAULT_MP3_BITRATE, encodeStereoMp3 } from '../src/v4/v4-mp3.js';
@@ -276,4 +276,69 @@ test('MP3 export encodes valid 192kbps 48kHz stereo MPEG-1 Layer III frames via 
   assert.equal(b2 >> 4, 0x0b, 'MP3 bitrate index must be 0xB (192 kbps)');
   assert.equal((b2 >> 2) & 0x03, 0x01, 'MP3 sample rate index must be 0x1 (48000 Hz)');
   assert.notEqual(b3 >> 6, 0x03, 'MP3 channel mode must be stereo/joint-stereo, not mono');
+});
+
+test('v4 revision prompt embeds current song JSON and user natural-language modification request', () => {
+  const sample = V4_PRESETS[0].song;
+  const prompt = buildRevisionPrompt(sample, '후반부 드롭을 더 강렬하게 하고 템포를 조금 올려줘.');
+  assert.match(prompt, /후반부 드롭을 더 강렬하게/);
+  assert.match(prompt, /"version":"acid309\.v4"/);
+  assert.match(prompt, /수정 요청/);
+  const extracted = extractJsonFromText(prompt);
+  assert.equal(extracted.title, sample.title);
+  assert.throws(() => buildRevisionPrompt(sample, '   '), RangeError);
+});
+
+test('v4 stdio MCP server exposes 3 lean tools and handles spec and validation offline', async () => {
+  const { spawn } = await import('node:child_process');
+  const mcpPath = new URL('../bin/acid309-v4-mcp.mjs', import.meta.url);
+  const child = spawn(process.execPath, [mcpPath.pathname.replace(/^\/([A-Za-z]:)/, '$1')], {
+    stdio: ['pipe', 'pipe', 'pipe'],
+  });
+  const lines = [];
+  let buf = '';
+  const waitForId = (id) => new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`MCP timeout waiting for id=${id}`)), 8000);
+    const check = () => {
+      const idx = lines.findIndex((m) => m.id === id);
+      if (idx !== -1) {
+        clearTimeout(timer);
+        resolve(lines.splice(idx, 1)[0]);
+      }
+    };
+    child.stdout.on('data', () => check());
+    check();
+  });
+  child.stdout.on('data', (chunk) => {
+    buf += chunk.toString('utf8');
+    let nl;
+    while ((nl = buf.indexOf('\n')) !== -1) {
+      const line = buf.slice(0, nl).trim();
+      buf = buf.slice(nl + 1);
+      if (line.startsWith('{')) lines.push(JSON.parse(line));
+    }
+  });
+  const send = (obj) => child.stdin.write(`${JSON.stringify(obj)}\n`);
+  try {
+    send({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'test', version: '1' } } });
+    const initRes = await waitForId(1);
+    assert.equal(initRes.result.serverInfo.name, 'acid309');
+
+    send({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} });
+    const listRes = await waitForId(2);
+    assert.deepEqual(listRes.result.tools.map((t) => t.name), ['acid309_spec', 'acid309_validate', 'acid309_render']);
+
+    send({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'acid309_validate', arguments: { json_text: JSON.stringify(V4_PRESETS[2].song) } } });
+    const valRes = await waitForId(3);
+    assert.equal(valRes.result.isError, false);
+    const parsedVal = JSON.parse(valRes.result.content[0].text);
+    assert.equal(parsedVal.valid, true);
+    assert.equal(parsedVal.summary.bpm, 124);
+
+    send({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'acid309_spec', arguments: { mode: 'revise', current_json: JSON.stringify(V4_PRESETS[0].song), revision_request: '드럼 강조' } } });
+    const revRes = await waitForId(4);
+    assert.match(revRes.result.content[0].text, /드럼 강조/);
+  } finally {
+    child.kill();
+  }
 });

@@ -94,3 +94,47 @@ export function buildLlmPrompt({ bars = 16, lengthMode = 'bars', targetSeconds =
       '```json', JSON.stringify(golden), '```'] : []),
   ].join('\n');
 }
+
+export function buildRevisionPrompt(currentSong, revisionRequest, { includeCatalog = true } = {}) {
+  if (!currentSong || typeof currentSong !== 'object') {
+    throw new TypeError('수정할 현재 곡 JSON 객체가 필요합니다.');
+  }
+  const reqText = String(revisionRequest || '').trim();
+  if (!reqText) {
+    throw new RangeError('수정 요청 내용을 입력하세요.');
+  }
+  const sfKeys = Object.keys(SF2_PRESETS).join(', ');
+  const odKeys = Object.entries(OPENDAW_INSTRUMENTS)
+    .map(([id, item]) => `${id}(${formatParams(item.params)})`).join('; ');
+  const lines = [
+    '당신은 ACID-309 v4 작곡 프로듀서입니다. 아래 [현재 곡 JSON]을 기반으로 사용자의 [수정 요청]만 정확히 반영해 완성된 새 `acid309.v4` JSON 전체를 반환하세요.',
+    '',
+    '## 수정 요청',
+    reqText,
+    '',
+    '## 수정 원칙',
+    '- 요청에서 바꾸라고 한 부분(분위기·BPM·길이·악기·리듬·드롭·멜로디·볼륨·오토메이션 등)은 과감하고 음악적으로 확실히 개선하세요.',
+    '- 언급되지 않은 기존 곡의 좋은 요소(조성·핵심 모티프·전체 밸런스)는 자연스럽게 유지하세요.',
+    '- 수정된 부분만 일부 조각으로 주지 말고, ACID-309에 바로 붙여넣어 재생할 수 있는 **완전한 전체 JSON 객체 하나**만 ```json 코드 블록으로 반환하세요.',
+    '- 설명, 주석, 후행 쉼표는 넣지 마세요. 특정 실존 가수나 아티스트 이름은 제목·구간명에 넣지 마세요.',
+  ];
+  if (includeCatalog) {
+    lines.push(
+      '',
+      '## 스키마 요약',
+      `- version: "acid309.v4", bpm: 40–220, scale: ${Object.keys(SCALES).join(', ')}, swing: 0.50–0.72, 전체 arrangement bars 합: 2–128마디`,
+      `- openDAW 악기: ${odKeys}`,
+      `- SF2 프리셋 키: ${sfKeys} (또는 preset:"custom" + bank/program/isDrum)`,
+      `- 드럼 레인: ${Object.keys(DRUMS).join(', ')} (16/32자 . g x X r 또는 이벤트 배열)`,
+      `- 오토메이션 param: ${Object.keys(AUTOMATION_PARAMS).join(', ')}`,
+    );
+  }
+  lines.push(
+    '',
+    '## 현재 곡 JSON',
+    '```json',
+    JSON.stringify(currentSong),
+    '```',
+  );
+  return lines.join('\n');
+}

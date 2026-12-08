@@ -126,11 +126,14 @@ html, body {
   padding: 0 10px;
   border-radius: 3px;
   border: 1px solid transparent;
+  background: transparent;
   color: var(--ink-soft);
   text-decoration: none;
+  font-family: inherit;
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
+  cursor: pointer;
   transition: background 120ms ease, color 120ms ease;
 }
 .nav-tab:hover:not(.is-active) { color: var(--ink); background: rgba(255, 255, 255, 0.35); }
@@ -950,6 +953,46 @@ kbd {
   width: 0%;
   background: var(--accent);
   transition: width 60ms linear;
+}
+
+/* Easy vs Advanced Studio Mode */
+.v4-shell[data-ui-mode="easy"] [data-advanced-only] {
+  display: none !important;
+}
+
+.col-monitor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.panel-stripe-amber {
+  background: linear-gradient(90deg, #D97706 0%, #F59E0B 100%);
+}
+
+.hw-btn-cyan {
+  border-color: #0284C7;
+  background: linear-gradient(180deg, #0EA5E9 0%, #0369A1 100%);
+  color: #FFFFFF;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+}
+.hw-btn-cyan:hover:not(:disabled) {
+  background: linear-gradient(180deg, #38BDF8 0%, #0284C7 100%);
+  border-color: #0369A1;
+}
+
+.rev-textarea {
+  min-height: 62px;
+}
+
+@keyframes pasteFlash {
+  0% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.65); }
+  50% { box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.35); }
+  100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
+}
+.is-paste-highlight {
+  animation: pasteFlash 900ms ease-out;
 }
 
 @media (max-width: 1100px) {

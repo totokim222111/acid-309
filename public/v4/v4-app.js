@@ -1,7 +1,7 @@
 import { OPENDAW_INSTRUMENTS, SF2_PRESETS } from '/v4-core/v4-catalog.js';
 import { DEFAULT_MP3_BITRATE, encodeStereoMp3 } from '/v4-core/v4-mp3.js';
 import { V4_PRESETS } from '/v4-core/v4-presets.js';
-import { buildLlmPrompt } from '/v4-core/v4-prompt.js';
+import { buildLlmPrompt, buildRevisionPrompt } from '/v4-core/v4-prompt.js';
 import { buildFeedbackPrompt, extractJsonFromText, validateAndNormalizeV4Song } from '/v4-core/v4-schema.js';
 import {
   encodeStereoWav, exportV4Midi, initV4Engine, limitStereo,
@@ -27,8 +27,20 @@ const QUICK_LENGTHS = {
   seconds: [30, 60, 90, 120],
 };
 
+const REVISION_PRESETS = {
+  faster: '템포를 조금 올리고 드럼과 리듬을 더 경쾌하고 신나게 바꿔줘.',
+  calm: '템포를 살짝 낮추고 패드·피아노 여운을 살려 더 잔잔하고 감성적인 분위기로 바꿔줘.',
+  drop: '후반부 드롭 구간에서 킥 펀치와 슈퍼쏘우·베이스 에너지를 훨씬 강렬하게 터뜨려줘.',
+  melody: '메인 리드와 코드 멜로디에 변주와 장식음을 더해 더 기억에 남고 화려하게 만들어줘.',
+  double: '현재 곡의 분위기와 핵심 훅을 유지하면서 브리지·2차 드롭·아웃트로를 추가해 전체 길이를 약 2배로 늘려줘.',
+  rhythm: '드럼 그루브와 베이스 라인을 더 묵직하고 존재감 있게 키우고 리듬 변주를 넣어줘.',
+};
+
+const UI_MODE_KEY = 'acid309_v4_ui_mode_v1';
+
 const state = {
-  lengthMode: 'bars',
+  uiMode: 'easy',
+  lengthMode: 'seconds',
   bars: 16,
   seconds: 60,
   includeExample: true,
@@ -131,7 +143,63 @@ function persistDraft() {
     includeExample: state.includeExample,
     promptDesc: $('promptDesc').value,
     jsonInput: $('jsonInput').value,
+    revisionInput: $('revisionInput')?.value || '',
   });
+}
+
+function setUiMode(mode, shouldPersist = true) {
+  const next = mode === 'advanced' ? 'advanced' : 'easy';
+  state.uiMode = next;
+  const shell = $('v4Shell');
+  if (shell) shell.dataset.uiMode = next;
+  const isEasy = next === 'easy';
+  $('tabModeEasy').classList.toggle('is-active', isEasy);
+  $('tabModeEasy').setAttribute('aria-selected', String(isEasy));
+  $('tabModeAdvanced').classList.toggle('is-active', !isEasy);
+  $('tabModeAdvanced').setAttribute('aria-selected', String(!isEasy));
+  if (isEasy) {
+    $('promptPreviewWrap').hidden = true;
+    $('btnTogglePromptPreview').setAttribute('aria-expanded', 'false');
+    $('btnTogglePromptPreview').textContent = '요청문 미리보기';
+    $('revPreviewWrap').hidden = true;
+    $('btnToggleRevPreview').setAttribute('aria-expanded', 'false');
+    $('btnToggleRevPreview').textContent = '수정문 미리보기';
+    if (state.lengthMode !== 'seconds') {
+      setLengthMode('seconds', false);
+    } else {
+      renderLengthPills();
+    }
+  } else {
+    renderLengthPills();
+  }
+  if (shouldPersist) {
+    try { localStorage.setItem(UI_MODE_KEY, next); } catch {}
+  }
+}
+
+function currentRevisionPromptText() {
+  if (!state.song) return '';
+  const req = $('revisionInput').value.trim() || '현재 곡의 핵심 분위기를 살리면서 리듬과 멜로디 전개를 더 풍부하고 완성도 있게 다듬어줘.';
+  return buildRevisionPrompt(state.song, req, { includeCatalog: true });
+}
+
+function updateRevisionTargetUI() {
+  const hasSong = Boolean(state.song);
+  $('btnCopyRevision').disabled = !hasSong;
+  $('revTargetBadge').textContent = hasSong
+    ? `수정 대상: ${state.song.title} (${state.song.bpm} BPM)`
+    : '수정 대상: 대기 중';
+  if (hasSong && !$('revPreviewWrap').hidden) {
+    $('revPreviewText').value = currentRevisionPromptText();
+  }
+}
+
+function formatLengthPillLabel(val, mode) {
+  if (mode === 'bars') return `${val}마디`;
+  if (val === 60) return '1분';
+  if (val === 90) return '1분 30초';
+  if (val === 120) return '2분';
+  return `${val}초`;
 }
 
 // ============================================================================
@@ -153,12 +221,11 @@ function renderLengthPills() {
   root.innerHTML = '';
   const values = QUICK_LENGTHS[state.lengthMode];
   const cur = state.lengthMode === 'bars' ? state.bars : state.seconds;
-  const suffix = state.lengthMode === 'bars' ? '마디' : '초';
   for (const val of values) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = `pill-btn${cur === val ? ' is-active' : ''}`;
-    btn.textContent = `${val}${suffix}`;
+    btn.textContent = formatLengthPillLabel(val, state.lengthMode);
     btn.onclick = () => {
       if (state.lengthMode === 'bars') state.bars = val;
       else state.seconds = val;
@@ -554,6 +621,7 @@ function updateTransportUI() {
   $('btnLoop').classList.toggle('is-on', state.loop);
   $('btnLoop').setAttribute('aria-pressed', String(state.loop));
   $('btnClearSectionLoop').hidden = state.sectionLoopIdx === null;
+  updateRevisionTargetUI();
 }
 
 // ============================================================================
@@ -956,6 +1024,9 @@ function selectPresetById(presetId, { autoPlay = false } = {}) {
 }
 
 function wireEvents() {
+  $('tabModeEasy').onclick = () => setUiMode('easy');
+  $('tabModeAdvanced').onclick = () => setUiMode('advanced');
+
   const sel = $('presetSelect');
   sel.innerHTML = '';
   V4_PRESETS.forEach((p, idx) => {
@@ -1004,8 +1075,70 @@ function wireEvents() {
     const prompt = currentPromptText();
     const ok = await copyText(prompt);
     const estTokens = Math.ceil(new TextEncoder().encode(prompt).length / 4);
-    $('copyPromptStatus').textContent = ok ? `복사 완료 · 약 ${estTokens.toLocaleString()}토큰` : '클립보드 복사 실패 (미리보기에서 직접 복사하세요)';
-    setTimeout(() => { if ($('copyPromptStatus').textContent.startsWith('복사')) $('copyPromptStatus').textContent = ''; }, 3500);
+    $('copyPromptStatus').textContent = ok
+      ? (state.uiMode === 'easy'
+        ? '복사 완료 → ChatGPT·Claude·Gemini에 붙여넣고 받은 답을 2번에 넣으세요!'
+        : `복사 완료 · 약 ${estTokens.toLocaleString()}토큰`)
+      : '클립보드 복사 실패 (고급 스튜디오 미리보기에서 직접 복사하세요)';
+    setTimeout(() => { if ($('copyPromptStatus').textContent.startsWith('복사')) $('copyPromptStatus').textContent = ''; }, 5000);
+  };
+
+  // Iterative natural-language song revision workflow
+  $('revisionInput').oninput = () => {
+    persistDraft();
+    if (!$('revPreviewWrap').hidden && state.song) {
+      $('revPreviewText').value = currentRevisionPromptText();
+    }
+  };
+  document.querySelectorAll('.rev-chip').forEach((btn) => {
+    btn.onclick = () => {
+      const key = btn.dataset.rev;
+      if (!REVISION_PRESETS[key]) return;
+      const cur = $('revisionInput').value.trim();
+      const next = REVISION_PRESETS[key];
+      $('revisionInput').value = cur && !cur.includes(next) ? `${cur}\n${next}` : next;
+      persistDraft();
+      if (!$('revPreviewWrap').hidden && state.song) {
+        $('revPreviewText').value = currentRevisionPromptText();
+      }
+      $('revisionInput').focus();
+    };
+  });
+  $('btnCopyRevision').onclick = async () => {
+    if (!state.song) return;
+    const prompt = currentRevisionPromptText();
+    const ok = await copyText(prompt);
+    $('copyRevStatus').textContent = ok
+      ? '복사 완료 → AI에 붙여넣고 받은 새 응답을 2번에 다시 넣으세요!'
+      : '클립보드 복사 실패';
+    $('btnJumpToPaste').hidden = false;
+    setTimeout(() => { if ($('copyRevStatus').textContent.startsWith('복사')) $('copyRevStatus').textContent = ''; }, 6000);
+  };
+  $('btnJumpToPaste').onclick = () => {
+    setJsonPanelTab('json');
+    const ta = $('jsonInput');
+    ta.value = '';
+    persistDraft();
+    const panel = $('panelJson');
+    panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    ta.classList.remove('is-paste-highlight');
+    void ta.offsetWidth;
+    ta.classList.add('is-paste-highlight');
+    ta.focus();
+    renderDiagnostics({ status: 'ok', summary: '수정된 AI 응답을 붙여넣고 [불러오기 & 재생]을 누르세요. 이전 버전은 작업 내역에 보관됩니다.' });
+  };
+  $('btnToggleRevPreview').onclick = () => {
+    const wrap = $('revPreviewWrap');
+    const willOpen = wrap.hidden;
+    wrap.hidden = !willOpen;
+    $('btnToggleRevPreview').setAttribute('aria-expanded', String(willOpen));
+    $('btnToggleRevPreview').textContent = willOpen ? '수정문 접기' : '수정문 미리보기';
+    if (willOpen && state.song) $('revPreviewText').value = currentRevisionPromptText();
+  };
+  $('btnSelectRevText').onclick = () => {
+    const el = $('revPreviewText');
+    el.focus();
+    el.select();
   };
 
   $('btnTogglePromptPreview').onclick = () => {
@@ -1264,11 +1397,21 @@ async function init() {
     if (typeof draft.jsonInput === 'string' && draft.jsonInput.trim()) {
       $('jsonInput').value = draft.jsonInput;
     }
-    setLengthMode(draft.lengthMode === 'seconds' ? 'seconds' : 'bars', false);
+    if (typeof draft.revisionInput === 'string' && draft.revisionInput.trim()) {
+      $('revisionInput').value = draft.revisionInput;
+    }
+    setLengthMode(draft.lengthMode === 'bars' ? 'bars' : 'seconds', false);
   } else {
     $('promptDesc').value = IDEA_PROMPTS.jazzhop;
-    setLengthMode('bars', false);
+    setLengthMode('seconds', false);
   }
+
+  let savedMode = 'easy';
+  try {
+    const m = localStorage.getItem(UI_MODE_KEY);
+    if (m === 'advanced' || m === 'easy') savedMode = m;
+  } catch {}
+  setUiMode(savedMode, false);
 
   await refreshWorkHistory();
   updateStemUI();
