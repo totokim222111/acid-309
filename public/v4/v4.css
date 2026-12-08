@@ -1091,4 +1091,6 @@ kbd {
   .history-actions .hw-btn-xs { height: 32px; justify-content: center; }
 
   .panel-title-tabs { width: 100%; justify-content: space-between; }
+  .head-tools { margin-left: auto; }
+  .sec-seg .sec-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }

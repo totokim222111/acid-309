@@ -571,7 +571,7 @@ function renderSectionTimeline() {
     el.style.width = `${(sec.bars / totalBars) * 100}%`;
     el.dataset.sectionIndex = String(idx);
     el.title = `${sec.name} (${sec.bars}마디) — 클릭: 이동 · 더블클릭: 구간 반복`;
-    el.innerHTML = `<span>${sec.name}</span><span class="mono">${sec.bars}B</span>`;
+    el.innerHTML = `<span class="sec-name">${sec.name}</span><span class="mono sec-bars">${sec.bars}B</span>`;
     el.ondblclick = (e) => {
       e.stopPropagation();
       state.sectionLoopIdx = state.sectionLoopIdx === idx ? null : idx;
@@ -700,11 +700,14 @@ async function loadAndRenderSong(rawInput, { autoPlay = false, sourceText = null
       sampleRate: 48000,
       onProgress: (frac, stage) => {
         if (token !== state.renderToken) return;
-        const pct = Math.max(40, Math.min(100, Math.round(40 + frac * 60)));
+        const rawFrac = typeof frac === 'number' ? frac : (typeof frac?.progress === 'number' ? frac.progress : 0.5);
+        const safeFrac = Number.isFinite(rawFrac) ? Math.max(0, Math.min(1, rawFrac)) : 0.5;
+        const stageKey = typeof stage === 'string' ? stage : (typeof frac?.stage === 'string' ? frac.stage : '');
+        const pct = Math.max(40, Math.min(100, Math.round(40 + safeFrac * 60)));
         $('renderFill').style.width = `${pct}%`;
-        const stageText = stage === 'opendaw' ? 'openDAW Rust/WASM 렌더링 중…'
-          : stage === 'master' ? '48kHz 마스터링·리미터 적용 중…'
-          : stage === 'complete' ? '렌더링 완료'
+        const stageText = stageKey === 'opendaw' ? 'openDAW Rust/WASM 렌더링 중…'
+          : stageKey === 'master' ? '48kHz 마스터링·리미터 적용 중…'
+          : stageKey === 'complete' ? '렌더링 완료'
           : '듀얼 엔진 병렬 렌더링 중…';
         $('renderStatus').textContent = `${stageText} (${pct}%)`;
       },
