@@ -3,7 +3,6 @@
 > **길이만 지정하고 자연어로 설명하면, 어떤 LLM이 만든 JSON 곡이든 브라우저 안에서 즉시 48kHz 스튜디오 사운드로 렌더링·재생·WAV 다운로드하는 오픈소스 웹 작곡 스튜디오**
 
 - **정적 웹 데모 (Cloudflare Pages · 서버 CPU 0)**: https://acid309.pages.dev/
-- **블라인드 A/B/C/D 청음실 (R1·R2·R3)**: https://acid309.pages.dev/ab-test/
 - **라이선스**: [GNU AGPL-3.0](LICENSE) · [서드파티 라이선스 고지](THIRD_PARTY_LICENSES.md)
 
 ---
@@ -37,7 +36,7 @@
 Node.js 22+ 환경에서 별도 런타임 의존성 없이 바로 실행됩니다.
 
 ```bash
-# 로컬 스튜디오 서버 실행 (V4 메인 /, V3 303·909 라이브 /live/, A/B 청음실 /ab-test/)
+# 로컬 스튜디오 서버 실행 (V4 메인 /, V3 303·909 라이브 /live/)
 npm start
 
 # 단위·통합 테스트 실행
@@ -55,7 +54,7 @@ npm run build:pages
 ## 디렉터리 구조
 
 - `src/v4/` — `acid309.v4` 카탈로그, 스키마·검증기, LLM 프롬프트 생성기, 대표 샘플·프리셋, 듀얼 엔진 컴파일러, WAV/MIDI 내보내기
-- `public/` — V4 메인 UI (`index.html`, `v4/`), V3 303·909 라이브 편집기 (`live/`), 블라인드 청음실 (`ab-test/`)
+- `public/` — V4 메인 UI (`index.html`, `v4/`), V3 303·909 라이브 편집기 (`live/`)
 - `scripts/build-pages-dist.mjs` — Cloudflare Pages 정적 배포 번들 생성기 (SF2 16 MiB 무손실 분할 + `_headers`)
 - `src/server/` — 로컬/Docker 실행용 무의존 HTTP 서버 (`COOP`/`COEP`, V3 API, MCP)
 - `tests/` — 스키마·컴파일러·WAV·MIDI·HTTP·V3 DSP 자동 테스트

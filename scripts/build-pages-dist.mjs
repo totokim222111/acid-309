@@ -1,7 +1,7 @@
 // Builds a 100% static Cloudflare Pages deployment directory (`dist-pages/`) for ACID-309 v4!
 // - Generates `_headers` with COOP/COEP/CORP so SharedArrayBuffer (openDAW Rust/WASM) works on *.pages.dev
 // - Splits GeneralUser-GS.sf2 (30.82 MiB) into 2 lossless chunks (< 16 MiB each) under Cloudflare's 25 MiB per-file limit
-// - Copies `/v4-core/*.js`, `/css/`, `/v4/`, `/ab-test/`, and `index.html` cleanly
+// - Copies `/v4-core/*.js`, `/css/`, `/v4/`, and `index.html` cleanly
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,7 +29,6 @@ function copyTree(src, dst, filterFn = () => true) {
 // 1. Copy static web assets (skip raw >25MiB .sf2 and test-harness.html)
 fs.copyFileSync(path.join(ROOT, 'public/index.html'), path.join(DIST, 'index.html'));
 copyTree(path.join(ROOT, 'public/css'), path.join(DIST, 'css'));
-copyTree(path.join(ROOT, 'public/ab-test'), path.join(DIST, 'ab-test'));
 copyTree(path.join(ROOT, 'public/v4'), path.join(DIST, 'v4'), (full, entry) => {
   if (entry.name === 'test-harness.html') return false;
   if (entry.name.endsWith('.sf2') || entry.name.endsWith('.map')) return false;
@@ -76,9 +75,6 @@ fs.writeFileSync(path.join(DIST, '_headers'), [
   '  Cache-Control: public, max-age=31536000, immutable',
   '',
   '/css/*',
-  '  Cache-Control: public, max-age=86400',
-  '',
-  '/ab-test/audio/*',
   '  Cache-Control: public, max-age=86400',
   '',
 ].join('\n'));

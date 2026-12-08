@@ -115,8 +115,7 @@ async function serveVendor(res, type, file) {
 async function serveStatic(res, pathname) {
   let root = resolve(ROOT, 'public');
   let partial = pathname === '/' ? 'index.html'
-    : (pathname === '/ab-test' || pathname === '/ab-test/') ? 'ab-test/index.html'
-      : (pathname === '/live' || pathname === '/live/') ? 'live/index.html'
+    : (pathname === '/live' || pathname === '/live/') ? 'live/index.html'
       : pathname.slice(1);
   if (pathname.startsWith('/dsp/')) {
     root = resolve(ROOT, 'src/dsp');
