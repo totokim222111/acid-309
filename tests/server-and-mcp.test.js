@@ -295,7 +295,7 @@ test('CLI handles stdin, preset analysis and MIDI file export', { timeout: 15000
 });
 
 test('HTTP reverse-proxy host allowlist accepts configured HTTPS origin and rejects unknown hosts', async (t) => {
-  const server = await startHttpServer({ port: 0, allowedHosts: ['acid309.8mina.com'] });
+  const server = await startHttpServer({ port: 0, allowedHosts: ['acid309.example.com'] });
   t.after(() => new Promise((done) => server.close(done)));
   const port = server.address().port;
   const rawReq = (headers, method = 'GET', body) => new Promise((resolveReq, rejectReq) => {
@@ -309,16 +309,16 @@ test('HTTP reverse-proxy host allowlist accepts configured HTTPS origin and reje
     req.end();
   });
 
-  const okGet = await rawReq({ host: 'acid309.8mina.com', 'x-forwarded-proto': 'https' });
+  const okGet = await rawReq({ host: 'acid309.example.com', 'x-forwarded-proto': 'https' });
   assert.equal(okGet.status, 200);
   const okPost = await rawReq({
-    host: 'acid309.8mina.com', 'x-forwarded-proto': 'https', origin: 'https://acid309.8mina.com', 'content-type': 'application/json',
+    host: 'acid309.example.com', 'x-forwarded-proto': 'https', origin: 'https://acid309.example.com', 'content-type': 'application/json',
   }, 'POST', JSON.stringify(sampleSong()));
   assert.equal(okPost.status, 200);
   const badHost = await rawReq({ host: 'evil.example', 'x-forwarded-proto': 'https' });
   assert.equal(badHost.status, 403);
   const badOrigin = await rawReq({
-    host: 'acid309.8mina.com', 'x-forwarded-proto': 'https', origin: 'https://evil.example', 'content-type': 'application/json',
+    host: 'acid309.example.com', 'x-forwarded-proto': 'https', origin: 'https://evil.example', 'content-type': 'application/json',
   }, 'POST', JSON.stringify(sampleSong()));
   assert.equal(badOrigin.status, 403);
 });
