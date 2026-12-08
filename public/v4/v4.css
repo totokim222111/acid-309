@@ -686,10 +686,7 @@ html, body {
 .oled-btn-play.is-playing .led-dot { background: var(--oled-mint); box-shadow: 0 0 8px var(--oled-mint); }
 
 .scope-row {
-  display: grid;
-  grid-template-columns: 1fr 42px;
-  gap: 9px;
-  align-items: stretch;
+  display: block;
 }
 
 .scope-canvas {
@@ -955,11 +952,7 @@ kbd {
   transition: width 60ms linear;
 }
 
-/* Easy vs Advanced Studio Mode */
-.v4-shell[data-ui-mode="easy"] [data-advanced-only] {
-  display: none !important;
-}
-
+/* Column monitor & natural-language revision panel */
 .col-monitor {
   display: flex;
   flex-direction: column;
@@ -999,7 +992,103 @@ kbd {
   .topbar { flex-wrap: wrap; }
   .studio-grid { grid-template-columns: 1fr; }
 }
+
 @media (max-width: 680px) {
-  .stem-rack, .track-grid, .sample-bar { grid-template-columns: 1fr; }
-  .brand-group { flex-wrap: wrap; }
+  html, body { overflow-x: clip; }
+  .v4-shell { padding: 8px 10px 24px; gap: 10px; }
+
+  .topbar {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .brand-group {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .topbar-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .topbar-actions .hw-btn {
+    width: 100%;
+    justify-content: center;
+    height: 36px;
+  }
+
+  .hw-panel, .panel-monitor { padding: 12px 11px; gap: 10px; }
+  .panel-title { font-size: 13.5px; }
+
+  /* Prevent iOS Safari zoom on input/textarea focus */
+  .hw-textarea { font-size: 16px; padding: 9px 10px; }
+  .hw-textarea.json-box { font-size: 13px; min-height: 124px; }
+
+  .quick-pills {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    gap: 5px;
+  }
+  .pill-btn { height: 34px; font-size: 12px; padding: 0 4px; }
+
+  .idea-chip { min-height: 32px; padding: 4px 10px; font-size: 12px; }
+  .action-row .hw-btn-lg,
+  .action-row .hw-btn-cyan {
+    flex: 1 1 auto;
+    min-height: 38px;
+    justify-content: center;
+  }
+  .inline-status { width: 100%; font-size: 11.5px; line-height: 1.4; }
+
+  /* Compact 3-up sample cards on mobile */
+  .sample-bar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .sample-btn {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 7px 7px;
+  }
+  .sample-name { width: 100%; font-size: 11px; }
+  .sample-meta { font-size: 10px; }
+
+  /* Clean 2-row OLED transport bar with generous thumb targets */
+  .oled-bay { padding: 11px 10px; gap: 9px; }
+  .oled-transport { flex-direction: column; align-items: stretch; gap: 7px; }
+  .transport-left, .transport-right {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 5px;
+  }
+  .oled-btn {
+    height: 36px;
+    justify-content: center;
+    padding: 0 6px;
+    font-size: 12px;
+  }
+
+  .scope-canvas { height: 76px; }
+  .section-bar { height: 32px; }
+  .sec-seg { padding: 0 4px; font-size: 9.5px; }
+  .sec-seg .sec-bars { display: none; }
+
+  /* History cards stack cleanly on narrow screens */
+  .history-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .history-actions {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 5px;
+  }
+  .history-actions .hw-btn-xs { height: 32px; justify-content: center; }
+
+  .panel-title-tabs { width: 100%; justify-content: space-between; }
 }

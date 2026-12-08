@@ -147,36 +147,6 @@ function persistDraft() {
   });
 }
 
-function setUiMode(mode, shouldPersist = true) {
-  const next = mode === 'advanced' ? 'advanced' : 'easy';
-  state.uiMode = next;
-  const shell = $('v4Shell');
-  if (shell) shell.dataset.uiMode = next;
-  const isEasy = next === 'easy';
-  $('tabModeEasy').classList.toggle('is-active', isEasy);
-  $('tabModeEasy').setAttribute('aria-selected', String(isEasy));
-  $('tabModeAdvanced').classList.toggle('is-active', !isEasy);
-  $('tabModeAdvanced').setAttribute('aria-selected', String(!isEasy));
-  if (isEasy) {
-    $('promptPreviewWrap').hidden = true;
-    $('btnTogglePromptPreview').setAttribute('aria-expanded', 'false');
-    $('btnTogglePromptPreview').textContent = '요청문 미리보기';
-    $('revPreviewWrap').hidden = true;
-    $('btnToggleRevPreview').setAttribute('aria-expanded', 'false');
-    $('btnToggleRevPreview').textContent = '수정문 미리보기';
-    if (state.lengthMode !== 'seconds') {
-      setLengthMode('seconds', false);
-    } else {
-      renderLengthPills();
-    }
-  } else {
-    renderLengthPills();
-  }
-  if (shouldPersist) {
-    try { localStorage.setItem(UI_MODE_KEY, next); } catch {}
-  }
-}
-
 function currentRevisionPromptText() {
   if (!state.song) return '';
   const req = $('revisionInput').value.trim() || '현재 곡의 핵심 분위기를 살리면서 리듬과 멜로디 전개를 더 풍부하고 완성도 있게 다듬어줘.';
@@ -189,9 +159,6 @@ function updateRevisionTargetUI() {
   $('revTargetBadge').textContent = hasSong
     ? `수정 대상: ${state.song.title} (${state.song.bpm} BPM)`
     : '수정 대상: 대기 중';
-  if (hasSong && !$('revPreviewWrap').hidden) {
-    $('revPreviewText').value = currentRevisionPromptText();
-  }
 }
 
 function formatLengthPillLabel(val, mode) {
@@ -229,48 +196,18 @@ function renderLengthPills() {
     btn.onclick = () => {
       if (state.lengthMode === 'bars') state.bars = val;
       else state.seconds = val;
-      $('lenValueInput').value = String(val);
       renderLengthPills();
-      refreshPromptStats();
       persistDraft();
     };
     root.appendChild(btn);
   }
 }
 
-function refreshPromptStats() {
-  try {
-    const prompt = currentPromptText();
-    const estTokens = Math.ceil(new TextEncoder().encode(prompt).length / 4);
-    $('promptTokenReadout').textContent = `약 ${estTokens.toLocaleString()} 토큰 · ${prompt.length.toLocaleString()}자`;
-    if (!$('promptPreviewWrap').hidden) {
-      $('promptPreviewText').value = prompt;
-    }
-  } catch (err) {
-    $('promptTokenReadout').textContent = `길이 범위 확인 (${err.message})`;
-  }
-}
+function refreshPromptStats() {}
 
 function setLengthMode(mode, shouldPersist = true) {
-  state.lengthMode = mode;
-  $('lenModeBars').classList.toggle('is-active', mode === 'bars');
-  $('lenModeBars').setAttribute('aria-pressed', String(mode === 'bars'));
-  $('lenModeSeconds').classList.toggle('is-active', mode === 'seconds');
-  $('lenModeSeconds').setAttribute('aria-pressed', String(mode === 'seconds'));
-  const input = $('lenValueInput');
-  if (mode === 'bars') {
-    input.min = '2';
-    input.max = '128';
-    input.value = String(state.bars);
-    $('lenUnitLabel').textContent = '마디';
-  } else {
-    input.min = '5';
-    input.max = '300';
-    input.value = String(state.seconds);
-    $('lenUnitLabel').textContent = '초';
-  }
+  state.lengthMode = mode === 'bars' ? 'bars' : 'seconds';
   renderLengthPills();
-  refreshPromptStats();
   if (shouldPersist) persistDraft();
 }
 
@@ -402,10 +339,6 @@ function updateSampleBarActive(presetId) {
   document.querySelectorAll('#sampleQuickBar .sample-btn').forEach((btn) => {
     btn.classList.toggle('is-active', btn.dataset.sampleId === presetId);
   });
-  const sel = $('presetSelect');
-  if (presetId && [...sel.options].some((o) => o.value === presetId)) {
-    sel.value = presetId;
-  }
 }
 
 // ============================================================================
@@ -423,17 +356,6 @@ function effectiveStemGains() {
 }
 
 function updateStemUI() {
-  $('valOpendaw').textContent = `${Math.round(state.stem.odVol * 100)}%`;
-  $('valSf2').textContent = `${Math.round(state.stem.sf2Vol * 100)}%`;
-  $('muteOpendaw').classList.toggle('is-muted', state.stem.odMute);
-  $('muteOpendaw').setAttribute('aria-pressed', String(state.stem.odMute));
-  $('soloOpendaw').classList.toggle('is-solo', state.stem.odSolo);
-  $('soloOpendaw').setAttribute('aria-pressed', String(state.stem.odSolo));
-  $('muteSf2').classList.toggle('is-muted', state.stem.sf2Mute);
-  $('muteSf2').setAttribute('aria-pressed', String(state.stem.sf2Mute));
-  $('soloSf2').classList.toggle('is-solo', state.stem.sf2Solo);
-  $('soloSf2').setAttribute('aria-pressed', String(state.stem.sf2Solo));
-
   if (state.nodes && state.audioCtx) {
     const g = effectiveStemGains();
     const t = state.audioCtx.currentTime;
@@ -615,12 +537,10 @@ function updateTransportUI() {
   $('btnExportMp3').disabled = !ready || mp3Busy;
   $('btnDownloadMp3Top').disabled = !ready || mp3Busy;
   $('btnExportMidi').disabled = !ready;
-  $('btnExportOd').disabled = !ready || !state.render?.projectBuffer;
   $('btnPlay').classList.toggle('is-playing', state.playing);
   $('btnPlayText').textContent = state.playing ? '일시정지' : '재생';
   $('btnLoop').classList.toggle('is-on', state.loop);
   $('btnLoop').setAttribute('aria-pressed', String(state.loop));
-  $('btnClearSectionLoop').hidden = state.sectionLoopIdx === null;
   updateRevisionTargetUI();
 }
 
@@ -670,60 +590,7 @@ function renderSectionTimeline() {
 }
 
 function renderTrackStrips() {
-  const grid = $('trackGrid');
-  grid.innerHTML = '';
-  if (!state.song || !state.render) {
-    $('trackSummary').textContent = '0 트랙';
-    return;
-  }
-  const odCount = state.song.tracks.filter((t) => t.engine === 'opendaw').length;
-  const sfCount = state.song.tracks.filter((t) => t.engine === 'sf2').length;
-  $('trackSummary').textContent = `총 ${state.song.tracks.length}트랙 (openDAW ${odCount} · SF2 ${sfCount})`;
-  $('odStemStat').textContent = odCount > 0 ? `${odCount}트랙 활성` : '트랙 없음';
-  $('sf2StemStat').textContent = sfCount > 0 ? `${sfCount}트랙 · ${state.customSf2Name}` : '트랙 없음';
-
-  const laneById = new Map(state.render.timeline.tracks.map((l) => [l.id, l]));
-  for (const track of state.song.tracks) {
-    const lane = laneById.get(track.id);
-    const hasAuto = Boolean(lane?.automation?.length);
-    const card = document.createElement('div');
-    card.className = `track-card${track.engine === 'sf2' ? ' is-sf2' : ''}`;
-    card.dataset.trackId = track.id;
-
-    const panTxt = track.pan === 0 ? 'C' : (track.pan < 0 ? `L${Math.round(-track.pan * 100)}` : `R${Math.round(track.pan * 100)}`);
-    const mixParts = [`${track.volume >= 0 ? '+' : ''}${track.volume}dB`, panTxt];
-    if (track.reverbSend > 0) mixParts.push(`REV ${Math.round(track.reverbSend * 100)}%`);
-    if (track.sidechain > 0) mixParts.push(`SC ${Math.round(track.sidechain * 100)}%`);
-
-    card.innerHTML = `
-      <div class="track-top">
-        <span class="track-name-wrap">
-          <span class="eng-dot ${track.engine === 'sf2' ? 'eng-sf2' : 'eng-opendaw'}" aria-hidden="true"></span>
-          <span class="track-name">${track.label || track.id}</span>
-        </span>
-        <span class="track-eng-tag mono ${track.engine === 'sf2' ? 'is-sf2' : 'is-od'}">${track.engine === 'sf2' ? 'SF2' : 'openDAW'}</span>
-      </div>
-      <div class="track-inst">${trackInstrumentLabel(track)}</div>
-      <div class="track-meta mono">${mixParts.join(' · ')}</div>
-      ${hasAuto ? `
-        <div class="auto-bar-wrap mono" data-auto-track="${track.id}">
-          <span class="auto-label" data-auto-label="${track.id}">AUTO</span>
-          <div class="auto-bar-track"><div class="auto-bar-fill" data-auto-fill="${track.id}"></div></div>
-          <span class="auto-val" data-auto-val="${track.id}">—</span>
-        </div>
-      ` : ''}
-    `;
-    grid.appendChild(card);
-  }
-}
-
-function normalizeAutoDisplay(param, val) {
-  if (param === 'volume') {
-    const pct = Math.max(0, Math.min(100, ((val + 24) / 30) * 100));
-    return { pct, text: `${val >= 0 ? '+' : ''}${val.toFixed(1)}dB` };
-  }
-  const pct = Math.max(0, Math.min(100, val * 100));
-  return { pct, text: `${Math.round(pct)}%` };
+  // Streamlined single-mode UI omits the per-track card grid; metadata is exposed via window.__acid309Meta
 }
 
 function updateLivePlayheadUI(posSec) {
@@ -735,7 +602,7 @@ function updateLivePlayheadUI(posSec) {
   $('sectionBar').setAttribute('aria-valuenow', String(Math.round(pct)));
   $('timeCur').textContent = formatTime(posSec);
 
-  const { sections, tracks, bpm, totalBars } = state.render.timeline;
+  const { sections, bpm, totalBars } = state.render.timeline;
   const beat = posSec * (bpm / 60);
   const barIdx = Math.min(totalBars, Math.floor(beat / 4) + 1);
   const beatInBar = Math.floor(beat % 4) + 1;
@@ -749,40 +616,7 @@ function updateLivePlayheadUI(posSec) {
     segEls[i].classList.toggle('is-current', curSection && i === curSection.index);
   }
 
-  const activeAutos = [];
-  for (const lane of tracks) {
-    if (!lane.automation.length) continue;
-    let liveRamp = null;
-    for (const r of lane.automation) {
-      if (beat >= r.start.beat && beat <= r.end.beat) { liveRamp = r; break; }
-    }
-    const labelEl = document.querySelector(`[data-auto-label="${lane.id}"]`);
-    const fillEl = document.querySelector(`[data-auto-fill="${lane.id}"]`);
-    const valEl = document.querySelector(`[data-auto-val="${lane.id}"]`);
-    if (liveRamp && labelEl && fillEl && valEl) {
-      const frac = Math.max(0, Math.min(1, (beat - liveRamp.start.beat) / Math.max(0.001, liveRamp.end.beat - liveRamp.start.beat)));
-      const val = liveRamp.from + (liveRamp.to - liveRamp.from) * frac;
-      const d = normalizeAutoDisplay(liveRamp.param, val);
-      labelEl.textContent = liveRamp.param;
-      fillEl.style.width = `${d.pct.toFixed(1)}%`;
-      valEl.textContent = d.text;
-      activeAutos.push(`${lane.id}.${liveRamp.param} ${d.text}`);
-    } else if (fillEl && valEl) {
-      valEl.textContent = '대기';
-      fillEl.style.width = '0%';
-    }
-  }
-
-  const cardEls = $('trackGrid').children;
-  for (let i = 0; i < cardEls.length; i++) {
-    const tid = cardEls[i].dataset.trackId;
-    const lane = tracks.find((t) => t.id === tid);
-    const active = state.playing && lane?.notes.some((n) => beat >= n.beat - 0.05 && beat <= n.end.beat + 0.15);
-    cardEls[i].classList.toggle('is-active-track', Boolean(active));
-  }
-
-  const autoSuffix = activeAutos.length ? ` · ${activeAutos.slice(0, 2).join(', ')}` : '';
-  $('liveSectionReadout').textContent = `BAR ${String(barIdx).padStart(2, '0')}.${beatInBar} · ${curSection?.name ?? ''}${autoSuffix}`;
+  $('liveSectionReadout').textContent = `BAR ${String(barIdx).padStart(2, '0')}.${beatInBar} · ${curSection?.name ?? ''}`;
 }
 
 // ============================================================================
@@ -879,11 +713,19 @@ async function loadAndRenderSong(rawInput, { autoPlay = false, sourceText = null
 
     state.render = res;
     state.rendering = false;
+    const odCount = song.tracks.filter((t) => t.engine === 'opendaw').length;
+    const sfCount = song.tracks.filter((t) => t.engine === 'sf2').length;
+    globalThis.__acid309Meta = {
+      title: song.title,
+      specs: `${song.bpm} BPM · ${song.key} ${song.scale} · ${stats.totalBars}마디 (${formatTime(res.durationSec)}) · 48 kHz`,
+      lufs: `${res.metrics.lufs.toFixed(1)} LUFS`,
+      peak: `${res.metrics.peakDbfs.toFixed(1)} dBTP`,
+      iso: globalThis.crossOriginIsolated ? 'WASM · SAB ON' : 'SAB OFF',
+      status: `준비 완료 · 48 kHz 스테레오 (${formatTime(res.durationSec)})`,
+      sf2: sfCount > 0 ? `${sfCount}트랙 · ${state.customSf2Name}` : '트랙 없음',
+      tracks: `총 ${song.tracks.length}트랙 (openDAW ${odCount} · SF2 ${sfCount})`,
+    };
     $('timeDur').textContent = formatTime(res.durationSec);
-    $('lufsBadge').textContent = `${res.metrics.lufs.toFixed(1)} LUFS`;
-    $('lufsBadge').className = `oled-pill mono ${res.metrics.lufs > -36 ? 'is-ok' : 'is-warn'}`;
-    $('peakBadge').textContent = `${res.metrics.peakDbfs.toFixed(1)} dBTP`;
-    $('peakBadge').className = `oled-pill mono ${res.metrics.clipped ? 'is-warn' : 'is-ok'}`;
     $('renderFill').style.width = '100%';
     $('renderStatus').className = 'mono status-msg is-ready';
     $('renderStatus').textContent = `준비 완료 · 48 kHz 스테레오 (${formatTime(res.durationSec)})`;
@@ -959,18 +801,6 @@ function drawFrame() {
 
   if (state.playing && state.audioCtx && state.nodes) {
     updateLivePlayheadUI(currentPlayPosSec());
-    state.nodes.anL.getFloatTimeDomainData(vuDataL);
-    state.nodes.anR.getFloatTimeDomainData(vuDataR);
-    let pkL = 0, pkR = 0;
-    for (let i = 0; i < vuDataL.length; i++) {
-      const al = Math.abs(vuDataL[i]); if (al > pkL) pkL = al;
-      const ar = Math.abs(vuDataR[i]); if (ar > pkR) pkR = ar;
-    }
-    $('vuL').style.height = `${Math.min(100, Math.round(Math.pow(pkL, 0.65) * 100))}%`;
-    $('vuR').style.height = `${Math.min(100, Math.round(Math.pow(pkR, 0.65) * 100))}%`;
-  } else {
-    $('vuL').style.height = '0%';
-    $('vuR').style.height = '0%';
   }
 
   const canvas = $('scopeCanvas');
@@ -1024,48 +854,18 @@ function selectPresetById(presetId, { autoPlay = false } = {}) {
 }
 
 function wireEvents() {
-  $('tabModeEasy').onclick = () => setUiMode('easy');
-  $('tabModeAdvanced').onclick = () => setUiMode('advanced');
-
-  const sel = $('presetSelect');
-  sel.innerHTML = '';
-  V4_PRESETS.forEach((p, idx) => {
-    const opt = document.createElement('option');
-    opt.value = p.id;
-    opt.textContent = p.badge ? `${p.title} (${p.bpm} BPM)` : `${idx + 1}. ${p.title} (${p.bpm} BPM)`;
-    sel.appendChild(opt);
-  });
-  sel.onchange = () => selectPresetById(sel.value, { autoPlay: false });
-
   document.querySelectorAll('#sampleQuickBar .sample-btn').forEach((btn) => {
     btn.onclick = () => selectPresetById(btn.dataset.sampleId, { autoPlay: false });
   });
 
-  // Prompt length controls
-  $('lenModeBars').onclick = () => setLengthMode('bars');
-  $('lenModeSeconds').onclick = () => setLengthMode('seconds');
-  $('lenValueInput').oninput = () => {
-    const v = Number($('lenValueInput').value);
-    if (state.lengthMode === 'bars') state.bars = Math.max(2, Math.min(128, Math.round(v) || 16));
-    else state.seconds = Math.max(5, Math.min(300, Math.round(v) || 60));
-    renderLengthPills();
-    refreshPromptStats();
-    persistDraft();
-  };
-  $('chkIncludeExample').onchange = () => {
-    state.includeExample = $('chkIncludeExample').checked;
-    refreshPromptStats();
-    persistDraft();
-  };
-  $('promptDesc').oninput = () => { refreshPromptStats(); persistDraft(); };
+  $('promptDesc').oninput = persistDraft;
   $('jsonInput').oninput = persistDraft;
 
-  document.querySelectorAll('.idea-chip').forEach((btn) => {
+  document.querySelectorAll('.idea-chip:not(.rev-chip)').forEach((btn) => {
     btn.onclick = () => {
       const key = btn.dataset.idea;
       if (IDEA_PROMPTS[key]) {
         $('promptDesc').value = IDEA_PROMPTS[key];
-        refreshPromptStats();
         persistDraft();
       }
     };
@@ -1074,22 +874,14 @@ function wireEvents() {
   $('btnCopyPrompt').onclick = async () => {
     const prompt = currentPromptText();
     const ok = await copyText(prompt);
-    const estTokens = Math.ceil(new TextEncoder().encode(prompt).length / 4);
     $('copyPromptStatus').textContent = ok
-      ? (state.uiMode === 'easy'
-        ? '복사 완료 → ChatGPT·Claude·Gemini에 붙여넣고 받은 답을 2번에 넣으세요!'
-        : `복사 완료 · 약 ${estTokens.toLocaleString()}토큰`)
-      : '클립보드 복사 실패 (고급 스튜디오 미리보기에서 직접 복사하세요)';
+      ? '복사 완료 → ChatGPT·Claude·Gemini에 붙여넣고 받은 답을 2번에 넣으세요!'
+      : '클립보드 복사 실패 (브라우저 복사 권한을 확인하세요)';
     setTimeout(() => { if ($('copyPromptStatus').textContent.startsWith('복사')) $('copyPromptStatus').textContent = ''; }, 5000);
   };
 
   // Iterative natural-language song revision workflow
-  $('revisionInput').oninput = () => {
-    persistDraft();
-    if (!$('revPreviewWrap').hidden && state.song) {
-      $('revPreviewText').value = currentRevisionPromptText();
-    }
-  };
+  $('revisionInput').oninput = persistDraft;
   document.querySelectorAll('.rev-chip').forEach((btn) => {
     btn.onclick = () => {
       const key = btn.dataset.rev;
@@ -1098,9 +890,6 @@ function wireEvents() {
       const next = REVISION_PRESETS[key];
       $('revisionInput').value = cur && !cur.includes(next) ? `${cur}\n${next}` : next;
       persistDraft();
-      if (!$('revPreviewWrap').hidden && state.song) {
-        $('revPreviewText').value = currentRevisionPromptText();
-      }
       $('revisionInput').focus();
     };
   });
@@ -1127,56 +916,11 @@ function wireEvents() {
     ta.focus();
     renderDiagnostics({ status: 'ok', summary: '수정된 AI 응답을 붙여넣고 [불러오기 & 재생]을 누르세요. 이전 버전은 작업 내역에 보관됩니다.' });
   };
-  $('btnToggleRevPreview').onclick = () => {
-    const wrap = $('revPreviewWrap');
-    const willOpen = wrap.hidden;
-    wrap.hidden = !willOpen;
-    $('btnToggleRevPreview').setAttribute('aria-expanded', String(willOpen));
-    $('btnToggleRevPreview').textContent = willOpen ? '수정문 접기' : '수정문 미리보기';
-    if (willOpen && state.song) $('revPreviewText').value = currentRevisionPromptText();
-  };
-  $('btnSelectRevText').onclick = () => {
-    const el = $('revPreviewText');
-    el.focus();
-    el.select();
-  };
-
-  $('btnTogglePromptPreview').onclick = () => {
-    const wrap = $('promptPreviewWrap');
-    const willOpen = wrap.hidden;
-    wrap.hidden = !willOpen;
-    $('btnTogglePromptPreview').setAttribute('aria-expanded', String(willOpen));
-    $('btnTogglePromptPreview').textContent = willOpen ? '미리보기 접기' : '요청문 미리보기';
-    if (willOpen) $('promptPreviewText').value = currentPromptText();
-  };
-
-  $('btnSelectPromptText').onclick = () => {
-    const el = $('promptPreviewText');
-    el.focus();
-    el.select();
-  };
 
   // Panel 2 Tabs (JSON Input <-> Saved History)
   $('tabJsonInput').onclick = () => setJsonPanelTab('json');
   $('tabWorkHistory').onclick = () => setJsonPanelTab('history');
 
-  $('btnFillCurrentJson').onclick = () => {
-    if (!state.song) return;
-    $('jsonInput').value = JSON.stringify(state.song, null, 2);
-    persistDraft();
-    $('jsonInput').focus();
-  };
-  $('btnOpenJsonFile').onclick = () => $('jsonFileInput').click();
-  $('jsonFileInput').onchange = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    $('jsonInput').value = await file.text();
-    persistDraft();
-    e.target.value = '';
-    state.currentPresetId = null;
-    updateSampleBarActive(null);
-    loadAndRenderSong($('jsonInput').value, { autoPlay: false, sourceText: $('jsonInput').value, saveToHistory: true, workSource: 'file' });
-  };
   $('btnClearJson').onclick = () => {
     $('jsonInput').value = '';
     persistDraft();
@@ -1185,37 +929,12 @@ function wireEvents() {
   $('btnRenderJson').onclick = () => {
     const raw = $('jsonInput').value.trim();
     if (!raw) {
-      renderDiagnostics({ status: 'warn', summary: '먼저 LLM 응답 JSON을 붙여넣어 주세요.' });
+      renderDiagnostics({ status: 'warn', summary: '먼저 AI 응답 JSON을 붙여넣어 주세요.' });
       return;
     }
     state.currentPresetId = null;
     updateSampleBarActive(null);
     loadAndRenderSong(raw, { autoPlay: true, sourceText: raw, saveToHistory: true, workSource: 'llm' });
-  };
-  $('btnSaveWork').onclick = async () => {
-    if (!state.song) return;
-    const saved = await saveWorkRecord({
-      title: state.song.title,
-      bpm: state.song.bpm,
-      key: state.song.key,
-      scale: state.song.scale,
-      bars: state.validation?.stats?.totalBars ?? 16,
-      durationSec: state.render?.durationSec ?? 0,
-      trackCount: state.song.tracks.length,
-      lufs: state.render?.metrics?.lufs ?? null,
-      promptDesc: $('promptDesc').value.trim(),
-      jsonText: JSON.stringify(state.song, null, 2),
-      source: 'saved',
-    });
-    state.currentWorkId = saved.id;
-    await refreshWorkHistory();
-    $('btnSaveWork').textContent = '저장 완료 ✓';
-    setTimeout(() => { $('btnSaveWork').textContent = '작업 저장'; }, 1800);
-  };
-  $('btnSaveJson').onclick = () => {
-    if (!state.song) return;
-    const text = JSON.stringify(state.song, null, 2);
-    downloadBlob(new TextEncoder().encode(text), 'application/json;charset=utf-8', `${safeSlug(state.song.title)}.acid309.v4.json`);
   };
   $('btnCopyFeedback').onclick = async () => {
     if (!state.feedbackPrompt) return;
@@ -1223,33 +942,10 @@ function wireEvents() {
     $('btnCopyFeedback').textContent = ok ? '피드백 복사됨 ✓' : '복사 실패';
     setTimeout(() => { $('btnCopyFeedback').textContent = '수정 피드백 복사'; }, 2500);
   };
-  $('btnExportHistory').onclick = () => {
-    const payload = JSON.stringify({ exportedAt: new Date().toISOString(), works: state.works }, null, 2);
-    downloadBlob(new TextEncoder().encode(payload), 'application/json;charset=utf-8', 'acid309-v4-history-backup.json');
-  };
   $('btnClearHistory').onclick = async () => {
     await clearAllWorks();
     state.currentWorkId = null;
     await refreshWorkHistory();
-  };
-
-  // Custom SF2 upload
-  $('btnLoadSf2').onclick = () => $('sf2FileInput').click();
-  $('sf2FileInput').onchange = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const buf = await file.arrayBuffer();
-      const info = loadCustomSoundfont(buf, file.name);
-      state.defaultSf2Loaded = true;
-      state.customSf2Name = `${info.name} (${info.presetCount}프리셋)`;
-      $('sf2StemStat').textContent = state.customSf2Name;
-      $('btnLoadSf2').textContent = `SF2: ${file.name.slice(0, 14)}`;
-      if (state.song) loadAndRenderSong(state.song, { autoPlay: false });
-    } catch (err) {
-      renderDiagnostics({ status: 'err', summary: `SF2 로드 실패: ${err.message}`, errors: [err.message] });
-    }
-    e.target.value = '';
   };
 
   // Transport & Exports
@@ -1262,12 +958,6 @@ function wireEvents() {
     state.loop = !state.loop;
     if (state.playing) startPlayback(currentPlayPosSec());
     else updateTransportUI();
-  };
-  $('btnClearSectionLoop').onclick = () => {
-    state.sectionLoopIdx = null;
-    renderSectionTimeline();
-    updateTransportUI();
-    if (state.playing) startPlayback(currentPlayPosSec());
   };
 
   const handleWavDownload = () => {
@@ -1288,7 +978,7 @@ function wireEvents() {
     const prevStatus = $('renderStatus').textContent;
     $('btnExportMp3').textContent = 'MP3 인코딩…';
     $('btnDownloadMp3Top').textContent = 'MP3 인코딩…';
-    $('renderStatus').textContent = `192 kbps MP3 인코딩 중… 0%`;
+    $('renderStatus').textContent = '192 kbps MP3 인코딩 중… 0%';
     try {
       const master = buildMasterForExport();
       const mp3Bytes = await encodeStereoMp3(master[0], master[1], {
@@ -1317,15 +1007,31 @@ function wireEvents() {
   $('btnExportMp3').onclick = handleMp3Download;
   $('btnDownloadMp3Top').onclick = handleMp3Download;
 
-  $('btnExportMidi').onclick = () => {
+  const handleMidiDownload = () => {
     if (!state.song) return;
     const mid = exportV4Midi(state.song);
     downloadBlob(mid, 'audio/midi', `${safeSlug(state.song.title)}.mid`);
   };
+  $('btnExportMidi').onclick = handleMidiDownload;
 
-  $('btnExportOd').onclick = () => {
+  const handleOdDownload = () => {
     if (!state.render?.projectBuffer || !state.song) return;
     downloadBlob(state.render.projectBuffer, 'application/octet-stream', `${safeSlug(state.song.title)}.od`);
+  };
+
+  // Automation hooks for headless MCP / CLI renderer (stem overrides & .od export without UI clutter)
+  globalThis.__acid309SetStem = ({ odVol, sf2Vol, odMute, sf2Mute } = {}) => {
+    if (typeof odVol === 'number') state.stem.odVol = Math.max(0, Math.min(1.5, odVol / 100));
+    if (typeof sf2Vol === 'number') state.stem.sf2Vol = Math.max(0, Math.min(1.5, sf2Vol / 100));
+    if (typeof odMute === 'boolean') state.stem.odMute = odMute;
+    if (typeof sf2Mute === 'boolean') state.stem.sf2Mute = sf2Mute;
+    updateStemUI();
+  };
+  globalThis.__acid309Export = (fmt) => {
+    if (fmt === 'wav') return handleWavDownload();
+    if (fmt === 'mp3') return handleMp3Download();
+    if (fmt === 'midi') return handleMidiDownload();
+    if (fmt === 'od') return handleOdDownload();
   };
 
   $('sectionBar').addEventListener('pointerdown', (e) => {
@@ -1337,13 +1043,6 @@ function wireEvents() {
     updateLivePlayheadUI(targetSec);
     if (state.playing) startPlayback(targetSec);
   });
-
-  $('sliderOpendaw').oninput = () => { state.stem.odVol = Number($('sliderOpendaw').value) / 100; updateStemUI(); };
-  $('sliderSf2').oninput = () => { state.stem.sf2Vol = Number($('sliderSf2').value) / 100; updateStemUI(); };
-  $('muteOpendaw').onclick = () => { state.stem.odMute = !state.stem.odMute; updateStemUI(); };
-  $('soloOpendaw').onclick = () => { state.stem.odSolo = !state.stem.odSolo; updateStemUI(); };
-  $('muteSf2').onclick = () => { state.stem.sf2Mute = !state.stem.sf2Mute; updateStemUI(); };
-  $('soloSf2').onclick = () => { state.stem.sf2Solo = !state.stem.sf2Solo; updateStemUI(); };
 
   window.addEventListener('keydown', (e) => {
     if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
@@ -1374,21 +1073,13 @@ async function init() {
     sf2Url: '/v4/vendor/soundfonts/GeneralUser-GS.sf2',
   });
 
-  $('isoBadge').textContent = globalThis.crossOriginIsolated ? 'WASM · SAB ON' : 'SAB OFF';
-  $('isoBadge').className = `oled-pill mono ${globalThis.crossOriginIsolated ? 'is-ok' : 'is-warn'}`;
-
   await detectStaticConfig();
   wireEvents();
 
   // Restore user's browser-local prompt draft & saved works history
   const draft = loadDraft();
   if (draft) {
-    if (typeof draft.bars === 'number') state.bars = Math.max(2, Math.min(128, draft.bars));
     if (typeof draft.seconds === 'number') state.seconds = Math.max(5, Math.min(300, draft.seconds));
-    if (typeof draft.includeExample === 'boolean') {
-      state.includeExample = draft.includeExample;
-      $('chkIncludeExample').checked = draft.includeExample;
-    }
     if (typeof draft.promptDesc === 'string' && draft.promptDesc.trim()) {
       $('promptDesc').value = draft.promptDesc;
     } else {
@@ -1400,18 +1091,10 @@ async function init() {
     if (typeof draft.revisionInput === 'string' && draft.revisionInput.trim()) {
       $('revisionInput').value = draft.revisionInput;
     }
-    setLengthMode(draft.lengthMode === 'bars' ? 'bars' : 'seconds', false);
   } else {
     $('promptDesc').value = IDEA_PROMPTS.jazzhop;
-    setLengthMode('seconds', false);
   }
-
-  let savedMode = 'easy';
-  try {
-    const m = localStorage.getItem(UI_MODE_KEY);
-    if (m === 'advanced' || m === 'easy') savedMode = m;
-  } catch {}
-  setUiMode(savedMode, false);
+  setLengthMode('seconds', false);
 
   await refreshWorkHistory();
   updateStemUI();
