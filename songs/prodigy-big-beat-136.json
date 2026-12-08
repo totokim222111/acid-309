@@ -1,0 +1,323 @@
+{
+  "version": "acid309.song.v1",
+  "title": "Prodigy Big Beat 136",
+  "bpm": 136,
+  "swing": 0.55,
+  "key": "D",
+  "scale": "phrygian",
+  "mix": {
+    "sidechain": 0.54,
+    "width": 1.24,
+    "glue": 0.66
+  },
+  "tb303A": {
+    "waveform": "saw",
+    "cutoff": 340,
+    "resonance": 0.88,
+    "envMod": 0.84,
+    "decay": 0.27,
+    "accent": 0.94,
+    "drive": 0.88,
+    "driveMode": "fuzz",
+    "lfoRate": 6,
+    "lfoDepth": 0.08,
+    "delayMix": 0.14,
+    "delayTimeSteps": 3,
+    "delayFeedback": 0.34,
+    "level": 0.78,
+    "pan": -0.04
+  },
+  "tb303B": {
+    "waveform": "square",
+    "cutoff": 1350,
+    "resonance": 0.9,
+    "envMod": 0.78,
+    "decay": 0.21,
+    "accent": 0.9,
+    "drive": 0.84,
+    "driveMode": "overdrive",
+    "lfoRate": 9,
+    "lfoDepth": 0.14,
+    "delayMix": 0.36,
+    "delayTimeSteps": 3,
+    "delayFeedback": 0.5,
+    "level": 0.34,
+    "pan": 0.26
+  },
+  "pad": {
+    "preset": "raveStab",
+    "cutoff": 2600,
+    "resonance": 0.38,
+    "attack": 0.008,
+    "release": 0.44,
+    "detune": 0.78,
+    "chorusMix": 0.72,
+    "reverbMix": 0.54,
+    "level": 0.56,
+    "pan": -0.06
+  },
+  "drums": {
+    "kit": "909-sp1200",
+    "level": 0.9,
+    "reverb": 0.26,
+    "punch": 0.86,
+    "bd": { "level": 1, "tune": -2, "decay": 0.28, "tone": 0.54 },
+    "sd": { "level": 0.94, "tune": -1, "decay": 0.26, "tone": 0.68, "snappy": 0.92 },
+    "ch": { "level": 0.6, "tone": 0.68, "decay": 0.06 },
+    "oh": { "level": 0.74, "decay": 0.26, "tone": 0.68 },
+    "cp": { "level": 0.78, "tone": 0.64 },
+    "rs": { "level": 0.52, "tone": 0.7 }
+  },
+  "patterns": {
+    "tb303": {
+      "P1": { "steps": "D2! . . D2 F2! . D2~ Eb2 . . D2! . A1~ D2 . ." },
+      "P2": { "steps": "D2! . D2~ D3! . . Eb2!~ D2 . . F2!~ G2 . D2! Eb2~ D2" },
+      "P3": { "steps": "D2! . D2~ D3! . . F2!~ G2 . Eb3!~ D3 . C3!~ Bb2 D2! ." },
+      "P4": { "steps": "D2! . D3!~ Eb3! . . D2! F2~ G2! . Eb3!~ D3 . A2!~ G2 Eb2!*2" },
+      "P5": { "steps": "D2 . . . Eb2~ D2 . . F2!~ G2 . . . Eb2~ D2 ." },
+      "W1": { "steps": ". . . . . . D4!~ Eb4! . . . . . . . ." },
+      "W2": { "steps": ". . . . . . D4!~ Eb4! . . . . . . A3! ." },
+      "W3": { "steps": ". . . D4!~ F4! . . . . . . Eb4!~ D4! . . ." }
+    },
+    "pad": {
+      "ST1": { "steps": "D4+F4+A4! - . . . . Eb4+G4+Bb4! - . . . . . . . ." },
+      "ST2": { "steps": "D4+F4+A4! - . D4+F4+A4 . . Eb4+G4+Bb4! - . . C4+Eb4+G4! - . . . ." },
+      "ST3": { "steps": "D4+F4+A4+D5! - . . . . Eb4+G4+Bb4+Eb5! - . . F4+A4+C5! - . Eb4+G4+Bb4! . ." },
+      "ST4": { "steps": "D3+F3+A3+C4 - - - - - - - Eb3+G3+Bb3+D4 - - - - - - -" }
+    },
+    "drums": {
+      "BB1": {
+        "tracks": {
+          "bd": "X.........x.....",
+          "sd": "....X..g.g..X..g",
+          "ch": "x.o.x.o.x.o.x.o.",
+          "oh": "..o...o...o...x.",
+          "rs": ".......o........"
+        }
+      },
+      "BB2": {
+        "tracks": {
+          "bd": "X..x......X.....",
+          "sd": "....X..g.g..X..g",
+          "ch": "XoxoxoxxXoxoxoxx",
+          "oh": "..x...o...x...X.",
+          "cp": "....X.......X...",
+          "rs": "...o.......o...."
+        }
+      },
+      "BB3": {
+        "tracks": {
+          "bd": "X..x......X..x..",
+          "sd": "....X..g.g..X..r",
+          "ch": "XoxxXoxxXoxxXoxx",
+          "oh": "..X...x...X...X.",
+          "cp": "....X.......X...",
+          "rs": "..o....o..o....o"
+        }
+      },
+      "BB4": {
+        "tracks": {
+          "bd": "X..x...o..X..x..",
+          "sd": "....X..g.g..X.fg",
+          "ch": "XoxxXoxxXoxxXoxx",
+          "oh": "..X...x...X...X.",
+          "cp": "....X.......X...",
+          "rs": ".......o.......o"
+        }
+      },
+      "BB5": {
+        "tracks": {
+          "sd": ".......g.....r.R",
+          "ch": "x.o.x.o.x.o.x.or",
+          "oh": "..o...o...o...x.",
+          "rs": "....o.......o..."
+        }
+      },
+      "BB6": {
+        "tracks": {
+          "bd": "X..x..o...X..x.o",
+          "sd": "....X..g.g..X..g",
+          "ch": "XxxoXxxoXxxoXxxo",
+          "oh": "..X...X...X...X.",
+          "cp": "....X.......X...",
+          "rs": "...o......o....o"
+        }
+      }
+    }
+  },
+  "arrangement": [
+    {
+      "name": "SP-1200 Ignition",
+      "bars": 8,
+      "tb303A": "P1",
+      "tb303B": null,
+      "pad": null,
+      "drums": "BB1",
+      "tb303ADriveMode": "overdrive",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 200, "to": 540, "curve": "exp" },
+        { "target": "tb303A.resonance", "from": 0.78, "to": 0.86, "curve": "linear" },
+        { "target": "tb303A.drive", "from": 0.34, "to": 0.72, "curve": "linear" },
+        { "target": "tb303A.level", "from": 0.44, "to": 0.66, "curve": "linear" },
+        { "target": "drums.level", "from": 0.7, "to": 0.86, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Stab Warning",
+      "bars": 8,
+      "tb303A": "P2",
+      "tb303B": null,
+      "pad": "ST1",
+      "drums": "BB2",
+      "tb303ADriveMode": "overdrive",
+      "padPreset": "raveStab",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 540, "to": 1200, "curve": "exp" },
+        { "target": "tb303A.drive", "from": 0.72, "to": 0.88, "curve": "linear" },
+        { "target": "pad.cutoff", "from": 1100, "to": 2800, "curve": "exp" },
+        { "target": "pad.level", "from": 0.24, "to": 0.52, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Big Beat Stomp",
+      "bars": 12,
+      "tb303A": "P2",
+      "tb303B": "W1",
+      "pad": "ST2",
+      "drums": "BB2",
+      "tb303ADriveMode": "overdrive",
+      "padPreset": "raveStab",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 1150, "to": 1950, "curve": "exp" },
+        { "target": "tb303A.lfoDepth", "from": 0.06, "to": 0.18, "curve": "linear" },
+        { "target": "tb303B.level", "from": 0.14, "to": 0.32, "curve": "linear" },
+        { "target": "pad.cutoff", "from": 2400, "to": 4200, "curve": "exp" },
+        { "target": "pad.level", "from": 0.48, "to": 0.58, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Riot Build",
+      "bars": 12,
+      "tb303A": "P3",
+      "tb303B": "W2",
+      "pad": "ST2",
+      "drums": "BB3",
+      "tb303ADriveMode": "fuzz",
+      "padPreset": "raveStab",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 1300, "to": 4300, "curve": "exp" },
+        { "target": "tb303A.resonance", "from": 0.88, "to": 0.96, "curve": "linear" },
+        { "target": "tb303A.drive", "from": 0.84, "to": 0.98, "curve": "linear" },
+        { "target": "tb303A.level", "from": 0.72, "to": 0.84, "curve": "linear" },
+        { "target": "tb303A.lfoDepth", "from": 0.14, "to": 0.34, "curve": "linear" },
+        { "target": "tb303B.cutoff", "from": 1600, "to": 4200, "curve": "exp" },
+        { "target": "drums.reverb", "from": 0.24, "to": 0.42, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Firestarter Drop",
+      "bars": 16,
+      "tb303A": "P3",
+      "tb303B": "W2",
+      "pad": "ST3",
+      "drums": "BB4",
+      "tb303ADriveMode": "fuzz",
+      "padPreset": "raveStab",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 3900, "to": 1900, "curve": "exp" },
+        { "target": "tb303A.resonance", "from": 0.95, "to": 0.92, "curve": "linear" },
+        { "target": "tb303A.drive", "from": 0.98, "to": 0.9, "curve": "linear" },
+        { "target": "tb303A.level", "from": 0.82, "to": 0.86, "curve": "linear" },
+        { "target": "tb303A.lfoDepth", "from": 0.22, "to": 0.34, "curve": "linear" },
+        { "target": "pad.cutoff", "from": 3400, "to": 5200, "curve": "exp" },
+        { "target": "pad.level", "from": 0.54, "to": 0.6, "curve": "linear" },
+        { "target": "drums.level", "from": 0.9, "to": 0.94, "curve": "linear" },
+        { "target": "mix.sidechain", "from": 0.52, "to": 0.62, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Warehouse Shadow Break",
+      "bars": 12,
+      "tb303A": "P5",
+      "tb303B": null,
+      "pad": "ST4",
+      "drums": "BB5",
+      "tb303ADriveMode": "classic",
+      "padPreset": "ravePad",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 200, "to": 2200, "curve": "exp" },
+        { "target": "tb303A.resonance", "from": 0.8, "to": 0.94, "curve": "linear" },
+        { "target": "tb303A.drive", "from": 0.24, "to": 0.78, "curve": "linear" },
+        { "target": "tb303A.level", "from": 0.22, "to": 0.54, "curve": "linear" },
+        { "target": "tb303A.lfoDepth", "from": 0.04, "to": 0.3, "curve": "linear" },
+        { "target": "pad.cutoff", "from": 900, "to": 3800, "curve": "exp" },
+        { "target": "pad.reverbMix", "from": 0.7, "to": 0.92, "curve": "linear" },
+        { "target": "pad.level", "from": 0.38, "to": 0.56, "curve": "linear" },
+        { "target": "drums.level", "from": 0.32, "to": 0.56, "curve": "linear" },
+        { "target": "mix.sidechain", "from": 0.12, "to": 0.3, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Snare Frenzy Build",
+      "bars": 8,
+      "tb303A": "P4",
+      "tb303B": "W3",
+      "pad": "ST2",
+      "drums": "BB3",
+      "tb303ADriveMode": "overdrive",
+      "padPreset": "raveStab",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 1900, "to": 5000, "curve": "exp" },
+        { "target": "tb303A.resonance", "from": 0.92, "to": 0.98, "curve": "linear" },
+        { "target": "tb303A.drive", "from": 0.86, "to": 1, "curve": "linear" },
+        { "target": "tb303A.lfoDepth", "from": 0.24, "to": 0.44, "curve": "linear" },
+        { "target": "tb303A.lfoRate", "from": 6, "to": 12, "curve": "exp" },
+        { "target": "tb303B.cutoff", "from": 2000, "to": 4800, "curve": "exp" },
+        { "target": "drums.level", "from": 0.82, "to": 0.94, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Voodoo Peak",
+      "bars": 20,
+      "tb303A": "P4",
+      "tb303B": "W3",
+      "pad": "ST3",
+      "drums": "BB6",
+      "tb303ADriveMode": "fuzz",
+      "padPreset": "raveStab",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 4500, "to": 2100, "curve": "exp" },
+        { "target": "tb303A.resonance", "from": 0.97, "to": 0.93, "curve": "linear" },
+        { "target": "tb303A.drive", "from": 1, "to": 0.92, "curve": "linear" },
+        { "target": "tb303A.level", "from": 0.84, "to": 0.8, "curve": "linear" },
+        { "target": "tb303A.lfoDepth", "from": 0.4, "to": 0.24, "curve": "linear" },
+        { "target": "tb303A.lfoRate", "from": 11, "to": 7, "curve": "linear" },
+        { "target": "tb303B.cutoff", "from": 4200, "to": 2400, "curve": "exp" },
+        { "target": "tb303B.level", "from": 0.38, "to": 0.32, "curve": "linear" },
+        { "target": "pad.cutoff", "from": 4800, "to": 3200, "curve": "exp" },
+        { "target": "pad.level", "from": 0.58, "to": 0.52, "curve": "linear" },
+        { "target": "drums.level", "from": 0.94, "to": 0.88, "curve": "linear" },
+        { "target": "mix.sidechain", "from": 0.6, "to": 0.52, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Smoke Outro",
+      "bars": 8,
+      "tb303A": "P1",
+      "tb303B": null,
+      "pad": "ST1",
+      "drums": "BB1",
+      "tb303ADriveMode": "overdrive",
+      "padPreset": "raveStab",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 1600, "to": 200, "curve": "exp" },
+        { "target": "tb303A.resonance", "from": 0.86, "to": 0.72, "curve": "linear" },
+        { "target": "tb303A.drive", "from": 0.68, "to": 0.2, "curve": "linear" },
+        { "target": "tb303A.level", "from": 0.56, "to": 0.34, "curve": "linear" },
+        { "target": "tb303A.lfoDepth", "from": 0.18, "to": 0, "curve": "linear" },
+        { "target": "pad.cutoff", "from": 2200, "to": 720, "curve": "exp" },
+        { "target": "drums.level", "from": 0.78, "to": 0.46, "curve": "linear" }
+      ]
+    }
+  ]
+}

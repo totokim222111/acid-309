@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ACID-309</title>
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/studio.css">
+</head>
+<body>
+  <div class="studio-shell">
+    <header class="topbar" aria-label="트랜스포트 및 스튜디오 제어">
+      <div class="brand-group">
+        <div class="brand-badge" aria-hidden="true">
+          <span class="brand-led"></span>
+        </div>
+        <h1 class="brand-title">ACID-309</h1>
+        <span class="brand-rev mono">V3</span>
+      </div>
+
+      <div class="transport-group">
+        <button id="btnPlay" class="hw-btn hw-btn-transport" type="button" aria-pressed="false">
+          <span class="btn-led" aria-hidden="true"></span>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 5.2 19 12 7 18.8z"/></svg>
+          <span id="btnPlayLabel">재생</span>
+        </button>
+        <button id="btnStop" class="hw-btn" type="button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="12" height="12" x="6" y="6" rx="1.2" fill="currentColor"/></svg>
+          <span>정지</span>
+        </button>
+
+        <div class="seg-group seg-mode" role="group" aria-label="재생 모드 (완성곡 vs 루프 편집)">
+          <button id="modeSong" class="seg-btn seg-mode-btn mono is-active" type="button" data-play-mode="song" aria-pressed="true" title="완성곡 편곡·오토메이션 자동 재생">SONG</button>
+          <button id="modeLoop" class="seg-btn seg-mode-btn mono" type="button" data-play-mode="loop" aria-pressed="false" title="현재 선택 패턴 1마디 무한 루프 라이브 편집">LOOP</button>
+        </div>
+
+        <div id="presetSelect" class="hw-select hw-select-preset" data-select="preset" aria-label="곡 프리셋 선택"></div>
+
+        <button id="btnJsonLoad" class="hw-btn mono" type="button" title="로컬 송 JSON 파일 불러오기">JSON</button>
+        <input id="jsonFileInput" type="file" accept=".json,application/json" hidden>
+        <button id="btnExportMidi" class="hw-btn mono" type="button">MIDI</button>
+        <button id="btnExportWav" class="hw-btn hw-btn-primary mono" type="button" title="44.1kHz WAV 마스터 내보내기">WAV</button>
+      </div>
+
+      <div class="topbar-right">
+        <div class="oled-telemetry" aria-label="실시간 오디오 계측">
+          <label class="oled-cell" for="bpmInput" title="템포 BPM (60~200)">
+            <span class="oled-key mono">BPM</span>
+            <input id="bpmInput" class="oled-input mono" type="number" min="60" max="200" step="0.5" value="134.0" aria-label="템포 BPM">
+          </label>
+          <span class="oled-sep" aria-hidden="true"></span>
+          <div class="oled-cell">
+            <span class="oled-key mono">BAR</span>
+            <span id="barReadout" class="oled-val mono">01/32</span>
+          </div>
+          <span class="oled-sep" aria-hidden="true"></span>
+          <label class="oled-cell" for="swingInput" title="스윙 (50~70%)">
+            <span class="oled-key mono">SWG</span>
+            <input id="swingInput" class="oled-input oled-input-sm mono" type="number" min="50" max="70" step="1" value="54" aria-label="스윙 퍼센트">
+            <span class="oled-unit mono">%</span>
+          </label>
+          <span class="oled-sep" aria-hidden="true"></span>
+          <div class="oled-cell">
+            <span class="oled-key mono">PK</span>
+            <span id="peakReadout" class="oled-val oled-val-peak mono">-0.8</span>
+          </div>
+        </div>
+
+        <a class="hw-btn mono" href="/" title="ACID-309 v4 LLM 작곡 스튜디오" style="text-decoration:none">V4</a>
+        <a class="hw-btn mono" href="/ab-test/" title="4개 엔진 블라인드 A/B/C/D 청음실" style="text-decoration:none">A/B</a>
+        <button id="btnToggleDock" class="hw-btn hw-btn-dock is-active" type="button" aria-pressed="true" title="우측 계기판·JSON 도크 접기/펼치기">
+          <span class="btn-led" aria-hidden="true"></span>
+          <span id="btnToggleDockLabel">도크</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="workspace" class="workspace">
+      <div class="left-col">
+        <!-- 패널 1: 통합 신스 랙 (TB-303 A / TB-303 B / POLY RAVE PAD) -->
+        <section id="synthPanel" class="hw-panel panel-303" aria-labelledby="headingSynth">
+          <span class="panel-stripe" aria-hidden="true"></span>
+          <span class="screw screw-tl" aria-hidden="true"></span>
+          <span class="screw screw-tr" aria-hidden="true"></span>
+          <span class="screw screw-bl" aria-hidden="true"></span>
+          <span class="screw screw-br" aria-hidden="true"></span>
+
+          <div class="panel-header">
+            <div class="panel-header-left">
+              <div class="panel-title-wrap">
+                <h2 id="headingSynth" class="panel-title mono">TB-303 BASS LINE</h2>
+                <span id="synthSubtitle" class="sr-only">애시드 베이스라인</span>
+              </div>
+              <div class="channel-tabs" role="tablist" aria-label="신스 채널 선택 및 라이브 뮤트">
+                <div class="channel-tab-unit">
+                  <button id="slot303A" class="seg-btn mono is-active" type="button" role="tab" aria-selected="true" data-slot="tb303A" title="TB-303 메인 베이스라인">303 A</button>
+                  <button class="mute-led mono" type="button" data-channel-mute="tb303A" aria-pressed="false" title="303 A 라이브 뮤트">M</button>
+                </div>
+                <div class="channel-tab-unit">
+                  <button id="slot303B" class="seg-btn mono" type="button" role="tab" aria-selected="false" data-slot="tb303B" title="TB-303 서브 리드·카운터라인">303 B</button>
+                  <button class="mute-led mono" type="button" data-channel-mute="tb303B" aria-pressed="false" title="303 B 라이브 뮤트">M</button>
+                </div>
+                <div class="channel-tab-unit">
+                  <button id="slotPad" class="seg-btn mono" type="button" role="tab" aria-selected="false" data-slot="pad" title="폴리 멜로디 · 코드 신스 (건반 입력 지원)">멜로디·PAD</button>
+                  <button class="mute-led mono" type="button" data-channel-mute="pad" aria-pressed="false" title="멜로디·PAD 라이브 뮤트">M</button>
+                </div>
+              </div>
+              <div id="patternSynthSelect" class="hw-select hw-select-sm" data-select="synthPattern" aria-label="신스 편집 패턴"></div>
+            </div>
+
+            <div class="panel-header-right">
+              <!-- 303 전용 스위치 -->
+              <div id="controls303" class="control-cluster">
+                <div class="seg-group seg-pedal" role="group" aria-label="디스토션 페달 모드">
+                  <button class="seg-btn seg-xs mono is-active" type="button" data-drive-mode="classic" title="클래식 다이오드 드라이브">CLN</button>
+                  <button class="seg-btn seg-xs mono" type="button" data-drive-mode="overdrive" title="오버드라이브 페달 그로울">OVD</button>
+                  <button class="seg-btn seg-xs mono" type="button" data-drive-mode="fuzz" title="극한 퍼즈 애시드 스크림">FUZZ</button>
+                </div>
+                <div class="seg-group" role="group" aria-label="오실레이터 파형">
+                  <button id="waveSaw" class="seg-btn seg-xs mono is-active" type="button" aria-pressed="true" data-wave="saw">SAW</button>
+                  <button id="waveSqr" class="seg-btn seg-xs mono" type="button" aria-pressed="false" data-wave="square">SQR</button>
+                </div>
+                <button id="btnRandomAcid" class="hw-btn hw-btn-sm" type="button" title="현재 키/스케일로 애시드 패턴 즉석 변주">랜덤</button>
+              </div>
+
+              <!-- POLY PAD 전용 스위치 -->
+              <div id="controlsPad" class="control-cluster" hidden>
+                <div class="seg-group seg-cyan" role="group" aria-label="폴리 패드 신스 음색">
+                  <button class="seg-btn seg-xs mono is-active" type="button" data-pad-preset="ravePad">RAVE</button>
+                  <button class="seg-btn seg-xs mono" type="button" data-pad-preset="junoStrings">JUNO</button>
+                  <button class="seg-btn seg-xs mono" type="button" data-pad-preset="acidOrgan">ORGAN</button>
+                  <button class="seg-btn seg-xs mono" type="button" data-pad-preset="hypnoLead">LEAD</button>
+                  <button class="seg-btn seg-xs mono" type="button" data-pad-preset="raveStab">STAB</button>
+                </div>
+                <button id="btnAddPadPattern" class="hw-btn hw-btn-sm" type="button" title="현재 스케일 코드 진행으로 패드 패턴 생성">코드 생성</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="knobRow" class="knob-row" aria-label="신스 로터리 노브 제어"></div>
+
+          <div class="seq-chassis">
+            <div id="seqSynthGrid" class="seq-grid" aria-label="16스텝 4박자 그룹 시퀀서"></div>
+            <div id="hwKeyboardBar" class="hw-kbd-bar" aria-label="TB-303 및 멜로디·코드 실기 건반 입력기"></div>
+          </div>
+        </section>
+
+        <!-- 패널 2: TR-909 리듬 머신 -->
+        <section class="hw-panel panel-909" aria-labelledby="heading909">
+          <span class="panel-stripe panel-stripe-909" aria-hidden="true"></span>
+          <span class="screw screw-tl" aria-hidden="true"></span>
+          <span class="screw screw-tr" aria-hidden="true"></span>
+          <span class="screw screw-bl" aria-hidden="true"></span>
+          <span class="screw screw-br" aria-hidden="true"></span>
+
+          <div class="panel-header">
+            <div class="panel-header-left">
+              <div class="panel-title-wrap">
+                <h2 id="heading909" class="panel-title mono">TR-909 RHYTHM COMPOSER</h2>
+              </div>
+              <div class="seg-group" role="group" aria-label="TR-909 드럼 샘플 킷">
+                <button class="seg-btn seg-xs mono is-active" type="button" data-drum-kit="909-detroit" title="실제 하드웨어 TR-909 API/Neve 원샷 샘플">DETROIT</button>
+                <button class="seg-btn seg-xs mono" type="button" data-drum-kit="909-sp1200" title="12-bit SP-1200 크런치 TR-909 샘플">SP-1200</button>
+                <button class="seg-btn seg-xs mono" type="button" data-drum-kit="synth" title="레거시 수식 합성 909">SYNTH</button>
+              </div>
+              <div id="patternDrumSelect" class="hw-select hw-select-sm" data-select="drumPattern" aria-label="드럼 편집 패턴"></div>
+            </div>
+            <div class="panel-header-right">
+              <div class="inline-fader" title="스튜디오 플레이트 드럼 리버브 (킥 제외)">
+                <span class="silk-label mono">PLATE</span>
+                <input id="drumReverbSlider" class="hw-range hw-range-sm" type="range" min="0" max="100" step="1" value="18" aria-label="드럼 플레이트 리버브">
+                <span id="drumReverbValue" class="fader-readout mono">18%</span>
+              </div>
+              <div class="inline-fader" title="드럼 버스 펀치·새추레이션">
+                <span class="silk-label mono">PUNCH</span>
+                <input id="drumPunchSlider" class="hw-range hw-range-sm" type="range" min="0" max="100" step="1" value="0" aria-label="드럼 버스 펀치">
+                <span id="drumPunchValue" class="fader-readout mono">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="drumVoiceStrip" class="drum-voice-strip" aria-label="TR-909 선택 악기 실기 사운드 노브"></div>
+
+          <div class="drum-chassis">
+            <div id="drumMatrix" class="drum-matrix" aria-label="TR-909 6트랙 16스텝 4박자 그룹 매트릭스"></div>
+          </div>
+        </section>
+
+        <!-- 패널 3: 루프 편곡 · 오토메이션 타임라인 -->
+        <section id="arrangePanel" class="hw-panel panel-arrange" aria-labelledby="headingArrange">
+          <div class="panel-header">
+            <div class="panel-header-left">
+              <div class="panel-title-wrap">
+                <h2 id="headingArrange" class="panel-title mono">SONG ARRANGEMENT</h2>
+                <span id="activeSectionLabel" class="panel-sub mono">Intro · 4마디</span>
+              </div>
+            </div>
+            <div class="panel-header-right">
+              <div class="inline-fader" title="킥 트리거 사이드체인 펌핑 (패드·303 덕킹)">
+                <span class="silk-label mono">PUMP</span>
+                <input id="mixSidechainSlider" class="hw-range hw-range-sm" type="range" min="0" max="100" step="1" value="42" aria-label="킥 사이드체인 펌핑">
+                <span id="mixSidechainValue" class="fader-readout mono">42%</span>
+              </div>
+              <div class="legend-row mono" aria-label="오토메이션 곡선 범례">
+                <span class="legend-item"><span class="legend-line legend-blue"></span>CUTOFF</span>
+                <span class="legend-item"><span class="legend-line legend-accent"></span>RESO</span>
+                <span class="legend-item"><span class="legend-line legend-cyan"></span>WOBBLE / PAD</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="arrange-screen">
+            <div id="barRuler" class="bar-ruler mono" aria-hidden="true"></div>
+            <div class="chart-row">
+              <div class="y-axis mono" aria-hidden="true">
+                <span>100%</span>
+                <span>50%</span>
+                <span>0%</span>
+              </div>
+              <div class="chart-stage">
+                <svg id="automationSvg" class="automation-svg" viewBox="0 0 820 76" preserveAspectRatio="none" aria-label="컷오프, 레조넌스, 워블 오토메이션 곡선"></svg>
+                <div id="playheadLine" class="playhead-line" style="left: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="sectionBlocks" class="section-blocks" aria-label="송 섹션 타임라인"></div>
+        </section>
+      </div>
+
+      <!-- 우측 매립형 인스트루먼트 애널라이저 · LLM JSON · 가이드 도크 -->
+      <aside id="rightDock" class="hw-panel right-dock" aria-label="오디오 계기판 및 LLM 송 JSON 도크">
+        <div class="dock-header">
+          <div class="seg-group dock-tabs" role="tablist" aria-label="도크 탭">
+            <button id="tabDiag" class="seg-btn seg-xs is-active" type="button" role="tab" aria-selected="true" data-dock-tab="diag">계기판</button>
+            <button id="tabJson" class="seg-btn seg-xs" type="button" role="tab" aria-selected="false" data-dock-tab="json" title="LLM 프롬프트 복사 · JSON 붙여넣기 · 즉시 재생 · WAV 다운로드">AI 작곡</button>
+            <button id="tabGuide" class="seg-btn seg-xs" type="button" role="tab" aria-selected="false" data-dock-tab="guide">가이드</button>
+          </div>
+          <span id="syncStatus" class="sync-status mono" title="HTTP API 및 SSE 라이브 동기화 상태">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="syncStatusText">API 연결</span>
+          </span>
+        </div>
+
+        <!-- 상단 상시 4대 오디오 지표 OLED 스트립 -->
+        <div class="diag-oled-grid" aria-label="핵심 오디오 진단 요약">
+          <div class="diag-cell">
+            <span class="diag-label mono">SCALE</span>
+            <strong id="metricKey" class="diag-value mono">--%</strong>
+          </div>
+          <div class="diag-cell">
+            <span class="diag-label mono">VARIETY</span>
+            <strong id="metricVariety" class="diag-value mono">--</strong>
+          </div>
+          <div class="diag-cell">
+            <span class="diag-label mono">LOUDNESS</span>
+            <strong id="metricLufs" class="diag-value mono">-- LUFS</strong>
+          </div>
+          <div class="diag-cell">
+            <span class="diag-label mono">CLIP</span>
+            <strong id="metricClip" class="diag-value mono">0건</strong>
+          </div>
+        </div>
+
+        <!-- 탭 1 (기본): 오디오 계기판 & 진단 -->
+        <div id="paneDiag" class="dock-pane is-active" role="tabpanel" aria-labelledby="tabDiag">
+          <div class="diag-pane-scroll dark-scroll">
+            <div class="diag-pane-top">
+              <span id="diagLowEndBadge" class="diag-status-line mono">분석 대기 중</span>
+              <button id="btnReanalyze" class="hw-btn hw-btn-xs hw-btn-dark" type="button">재분석</button>
+            </div>
+            <div class="diag-block">
+              <h3 class="diag-subhead mono">SPECTRUM BALANCE</h3>
+              <div id="spectralBars" class="spectral-bars"></div>
+            </div>
+            <div class="diag-block">
+              <h3 class="diag-subhead mono">SECTION RMS ENERGY</h3>
+              <div id="sectionEnergyBars" class="section-energy-bars"></div>
+            </div>
+            <div class="diag-block">
+              <h3 class="diag-subhead mono">COMPOSER FEEDBACK</h3>
+              <ul id="suggestionList" class="suggestion-list"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- 탭 2: AI 작곡 (LLM 요청문 복사 · JSON 붙여넣기 · 즉시 재생 · WAV 다운로드) -->
+        <div id="paneJson" class="dock-pane" role="tabpanel" aria-labelledby="tabJson" hidden>
+          <div class="llm-prompt-card">
+            <div class="llm-step-head">
+              <span class="llm-step-badge mono">1</span>
+              <span class="llm-step-title">LLM 요청문 만들기 · 복사</span>
+              <div class="llm-len-group" role="group" aria-label="목표 곡 길이">
+                <button class="llm-len-btn mono" type="button" data-llm-bars="32">1분</button>
+                <button class="llm-len-btn mono" type="button" data-llm-bars="64">2분</button>
+                <button class="llm-len-btn mono is-active" type="button" data-llm-bars="100">3분</button>
+              </div>
+            </div>
+            <div class="llm-brief-row">
+              <input id="llmPromptBrief" class="llm-brief-input" type="text" placeholder="원하는 스타일 (예: 프로디지 빅비트 136 BPM, 시케인 트랜스...)" aria-label="LLM 곡 스타일 요청 입력">
+              <button id="btnCopyLlmPrompt" class="hw-btn hw-btn-xs hw-btn-cyan" type="button" title="ACID-309 v3 JSON 규격 포함 LLM 요청문을 클립보드에 복사">요청문 복사</button>
+            </div>
+            <div class="llm-style-chips" aria-label="빠른 스타일 프리셋">
+              <button class="llm-chip" type="button" data-llm-style="조쉬 윙크 스타일 140 BPM F Phrygian 최면 애시드 303, SP-1200 브레이크비트, 후반부 FUZZ 절정">애시드 303</button>
+              <button class="llm-chip" type="button" data-llm-style="프로디지 스타일 136 BPM D Phrygian 빅비트, SP-1200 강한 브레이크비트, raveStab 펀치 코드와 퍼즈 303">빅비트</button>
+              <button class="llm-chip" type="button" data-llm-style="시케인 솔트워터 스타일 132 BPM F# minor 발레아릭 트랜스, 7-보이스 슈퍼소우 패드와 점8분 딜레이 아르페지오">트랜스</button>
+              <button class="llm-chip" type="button" data-llm-style="90년대 블레이드 클럽 다크 애시드 테크노 140 BPM E minor, 909 디트로이트 4/4 킥과 날카로운 퍼즈 303 훅">다크 레이브</button>
+            </div>
+          </div>
+
+          <div class="code-toolbar">
+            <div class="llm-step-inline">
+              <span class="llm-step-badge mono">2</span>
+              <span class="llm-step-title">LLM 응답 JSON 붙여넣기</span>
+            </div>
+            <div class="code-toolbar-actions">
+              <button id="btnPasteJson" class="hw-btn hw-btn-xs" type="button" title="클립보드에서 LLM 응답 붙여넣기">붙여넣기</button>
+              <button id="btnLoadCurrentJson" class="hw-btn hw-btn-xs" type="button" title="현재 재생 중인 곡 JSON 불러오기">현재곡</button>
+              <button id="btnFormatJson" class="hw-btn hw-btn-xs" type="button" title="코드블록 제거 및 JSON 정리">정리</button>
+              <button id="btnCopyJson" class="hw-btn hw-btn-xs" type="button" title="현재 JSON 복사">복사</button>
+            </div>
+          </div>
+          <div class="oled-editor-bezel llm-editor-bezel">
+            <textarea id="jsonEditor" class="json-editor dark-scroll mono" spellcheck="false" placeholder="LLM이 생성한 응답 전체(```json 코드블록 포함) 또는 순수 JSON을 여기에 붙여넣으세요..." aria-label="LLM 응답 송 JSON 입력"></textarea>
+          </div>
+          <div id="validationBox" class="validation-box" role="status" aria-live="polite" hidden></div>
+          <div class="llm-action-row">
+            <button id="btnValidateApply" class="hw-btn hw-btn-play-apply" type="button" title="JSON 검증 후 즉시 적용하고 재생 시작 (Ctrl+Enter)">▶ 적용 &amp; 바로 재생</button>
+            <button id="btnLlmDownloadWav" class="hw-btn hw-btn-primary" type="button" title="붙여넣은 JSON을 44.1kHz WAV 파일로 렌더링 후 다운로드">WAV 다운로드</button>
+          </div>
+        </div>
+
+        <!-- 탭 3: LLM 작곡 가이드 -->
+        <div id="paneGuide" class="dock-pane" role="tabpanel" aria-labelledby="tabGuide" hidden>
+          <div class="guide-toolbar">
+            <span class="code-hint">LLM(Qwen4·Claude·GPT) 프롬프트용</span>
+            <button id="btnCopyGuide" class="hw-btn hw-btn-xs" type="button">복사</button>
+          </div>
+          <div class="oled-editor-bezel">
+            <pre id="guideContent" class="guide-pre dark-scroll mono">작곡 가이드를 불러오는 중...</pre>
+          </div>
+        </div>
+
+        <!-- 하단 상시 매립형 OLED 오실로스코프 -->
+        <div class="scope-bezel">
+          <div class="scope-head mono">
+            <span>OSCILLOSCOPE · STEREO SUM</span>
+            <span id="scopeStatusTag" class="scope-tag">LIVE</span>
+          </div>
+          <canvas id="scopeCanvas" class="scope-canvas" width="448" height="148" aria-label="실시간 오실로스코프 파형"></canvas>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="/js/studio-app.js"></script>
+</body>
+</html>

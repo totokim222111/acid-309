@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ACID-309</title>
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/v4/v4.css">
+</head>
+<body>
+  <div class="v4-shell">
+    <!-- 상단 하드웨어 바 -->
+    <header class="topbar" aria-label="ACID-309 v4 스튜디오 상단 바">
+      <div class="brand-group">
+        <a class="brand-home" href="/" title="ACID-309 v4 LLM 작곡 스튜디오">
+          <span class="brand-led" aria-hidden="true"></span>
+          <span class="brand-title">ACID-309</span>
+          <span class="brand-rev mono">V4</span>
+        </a>
+        <nav class="nav-switch" aria-label="스튜디오 화면 전환">
+          <a class="nav-tab is-active" href="/" aria-current="page">
+            <span class="nav-dot" aria-hidden="true"></span>
+            <span>LLM 작곡</span>
+          </a>
+          <a class="nav-tab" href="/live/" data-node-only>
+            <span class="nav-dot" aria-hidden="true"></span>
+            <span>303·909 라이브</span>
+          </a>
+          <a class="nav-tab" href="/ab-test/">
+            <span class="nav-dot" aria-hidden="true"></span>
+            <span>A/B 청음실</span>
+          </a>
+          <a class="nav-tab" href="https://github.com/totokim222111/acid-309" target="_blank" rel="noopener noreferrer">
+            <span class="nav-dot" aria-hidden="true"></span>
+            <span>GitHub</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="preset-wrap" for="presetSelect">
+          <span class="sr-only">쇼케이스 프리셋 곡 선택</span>
+          <select id="presetSelect" class="hw-select" aria-label="쇼케이스 프리셋 곡 선택"></select>
+        </label>
+        <button id="btnLoadSf2" class="hw-btn" type="button" title="사용자 SoundFont2(.sf2) 파일로 교체 (기본: GeneralUser-GS.sf2)">SF2 교체</button>
+        <input id="sf2FileInput" type="file" accept=".sf2" hidden>
+        <button id="btnDownloadWavTop" class="hw-btn hw-btn-accent" type="button" disabled>WAV 다운로드</button>
+      </div>
+    </header>
+
+    <!-- 메인 2단 작업대: 좌측 JSON LLM 작곡 워크플로 / 우측 OLED 마스터링 모니터 & 듀얼 엔진 콘솔 -->
+    <main class="studio-grid">
+      <!-- 좌측 랙: LLM 프롬프트 생성 + JSON 붙여넣기 -->
+      <div class="col-compose">
+        <!-- 패널 1: 길이 지정 + 자연어 서술 → LLM 요청문 복사 -->
+        <section class="hw-panel" aria-labelledby="headingPrompt">
+          <span class="panel-stripe" aria-hidden="true"></span>
+          <div class="panel-head">
+            <h1 id="headingPrompt" class="panel-title">1. 곡 길이 · 자연어 요청문 생성</h1>
+            <span id="promptTokenReadout" class="mono meta-pill">약 0 토큰</span>
+          </div>
+
+          <div class="length-bar">
+            <div class="seg-group" role="group" aria-label="곡 길이 단위">
+              <button id="lenModeBars" class="seg-btn is-active" type="button" aria-pressed="true">마디</button>
+              <button id="lenModeSeconds" class="seg-btn" type="button" aria-pressed="false">초(시간)</button>
+            </div>
+
+            <div id="lenQuickPills" class="quick-pills" role="group" aria-label="빠른 곡 길이 선택"></div>
+
+            <label class="len-input-wrap" for="lenValueInput">
+              <input id="lenValueInput" class="hw-num mono" type="number" min="2" max="128" step="1" value="16" aria-label="곡 길이 숫자 입력">
+              <span id="lenUnitLabel" class="mono len-unit">마디</span>
+            </label>
+
+            <label class="chk-inline" for="chkIncludeExample">
+              <input id="chkIncludeExample" type="checkbox" checked>
+              <span>예제 포함</span>
+            </label>
+          </div>
+
+          <label class="sr-only" for="promptDesc">만들고 싶은 곡 자연어 설명</label>
+          <textarea id="promptDesc" class="hw-textarea" rows="4" placeholder="장르, 분위기, 악기 조합, 빌드·드롭 전개, BPM 등을 자유롭게 적으세요. (예: 90년대 이비자 선셋 감성의 발레아릭 트랜스. 나일론 기타와 콰이어로 몽환적으로 시작해 5마디부터 909 킥과 5유니즌 슈퍼쏘우가 시원하게 터지게)"></textarea>
+
+          <div class="idea-row" aria-label="예시 설명 빠르게 채우기">
+            <button class="idea-chip" type="button" data-idea="jazzhop">재즈힙합·붐뱁</button>
+            <button class="idea-chip" type="button" data-idea="trance">업리프팅 트랜스</button>
+            <button class="idea-chip" type="button" data-idea="funkedm">펑크·디스코 EDM</button>
+            <button class="idea-chip" type="button" data-idea="bigbeat">브레이크비트·빅비트</button>
+            <button class="idea-chip" type="button" data-idea="cinematic">시네마틱 피아노·스트링</button>
+          </div>
+
+          <div class="action-row">
+            <button id="btnCopyPrompt" class="hw-btn hw-btn-accent hw-btn-lg" type="button">LLM 요청문 복사</button>
+            <button id="btnTogglePromptPreview" class="hw-btn" type="button" aria-expanded="false">요청문 미리보기</button>
+            <span id="copyPromptStatus" class="inline-status mono" role="status" aria-live="polite"></span>
+          </div>
+
+          <div id="promptPreviewWrap" class="preview-drawer" hidden>
+            <div class="preview-head">
+              <span class="mono">복사되는 전체 요청문 (openDAW + GeneralUser-GS.sf2 287프리셋 규격 포함)</span>
+              <button id="btnSelectPromptText" class="hw-btn hw-btn-xs" type="button">전체 선택</button>
+            </div>
+            <textarea id="promptPreviewText" class="hw-textarea mono preview-code" rows="8" readonly aria-label="생성된 LLM 요청문 미리보기"></textarea>
+          </div>
+        </section>
+
+        <!-- 패널 2: LLM 응답 JSON 붙여넣기 & 브라우저 로컬 작업 내역 -->
+        <section class="hw-panel" aria-labelledby="headingJson">
+          <span class="panel-stripe panel-stripe-cyan" aria-hidden="true"></span>
+          <div class="panel-head">
+            <div class="panel-title-tabs">
+              <h2 id="headingJson" class="panel-title">2. LLM 응답 JSON · 작업 내역</h2>
+              <div class="seg-group" role="tablist" aria-label="JSON 입력과 저장된 작업 내역 전환">
+                <button id="tabJsonInput" class="seg-btn is-active" type="button" role="tab" aria-selected="true">JSON 입력</button>
+                <button id="tabWorkHistory" class="seg-btn" type="button" role="tab" aria-selected="false">작업 내역 <span id="historyCountBadge" class="mono">(0)</span></button>
+              </div>
+            </div>
+            <div id="jsonHeadTools" class="head-tools">
+              <button id="btnFillCurrentJson" class="hw-btn hw-btn-xs" type="button" title="현재 재생 중인 곡의 JSON을 편집창에 불러옵니다">현재 곡 JSON</button>
+              <button id="btnOpenJsonFile" class="hw-btn hw-btn-xs" type="button">.json 열기</button>
+              <input id="jsonFileInput" type="file" accept=".json,application/json,text/plain" hidden>
+              <button id="btnClearJson" class="hw-btn hw-btn-xs" type="button">지우기</button>
+            </div>
+            <div id="historyHeadTools" class="head-tools" hidden>
+              <button id="btnExportHistory" class="hw-btn hw-btn-xs" type="button" title="저장된 모든 작업을 JSON 파일로 백업">내역 백업</button>
+              <button id="btnClearHistory" class="hw-btn hw-btn-xs" type="button">전체 삭제</button>
+            </div>
+          </div>
+
+          <div id="paneJsonInput" class="sub-pane">
+            <label class="sr-only" for="jsonInput">LLM이 생성한 JSON 응답 붙여넣기</label>
+            <textarea id="jsonInput" class="hw-textarea mono json-box" rows="8" spellcheck="false" placeholder="ChatGPT·Claude·Gemini·로컬 LLM의 응답을 그대로 붙여넣으세요. 마크다운 설명이나 ```json 코드 블록이 섞여 있어도 자동 추출해 검증·렌더링하며, 성공 시 브라우저 작업 내역에 자동 저장됩니다."></textarea>
+
+            <div class="action-row">
+              <button id="btnRenderJson" class="hw-btn hw-btn-accent hw-btn-lg" type="button">불러오기 &amp; 스튜디오 렌더</button>
+              <button id="btnSaveWork" class="hw-btn" type="button" title="현재 곡과 프롬프트를 브라우저 작업 내역에 저장">작업 저장</button>
+              <button id="btnSaveJson" class="hw-btn" type="button">JSON 저장</button>
+              <button id="btnCopyFeedback" class="hw-btn hw-btn-warn" type="button" hidden>수정 피드백 복사</button>
+            </div>
+
+            <div id="diagStrip" class="diag-strip" role="status" aria-live="polite">
+              <span class="diag-dot" aria-hidden="true"></span>
+              <span id="diagText">프리셋 또는 LLM JSON을 불러오면 스키마·음역·밸런스를 자동 점검합니다.</span>
+            </div>
+            <ul id="diagList" class="diag-list" hidden></ul>
+          </div>
+
+          <div id="paneWorkHistory" class="sub-pane" hidden>
+            <div id="historyEmpty" class="history-empty">
+              저장된 작업 내역이 없습니다. LLM JSON을 불러오거나 <strong>작업 저장</strong>을 누르면 이 브라우저에 자동 보관되어 언제든 다시 불러와 재생할 수 있습니다.
+            </div>
+            <div id="historyList" class="history-list" aria-label="브라우저에 저장된 과거 작곡 작업 목록"></div>
+            <div class="history-foot mono">브라우저 로컬 캐시(IndexedDB) 저장 · 서버 전송 없음 · 최대 50곡 보관</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 우측 랙: 샘플 A/B/C 빠른 선택 + OLED 마스터링 모니터 + 듀얼 엔진 콘솔 -->
+      <div class="col-monitor">
+        <section class="hw-panel panel-monitor" aria-label="듀얼 엔진 마스터링 모니터">
+          <!-- 샘플 A / B / C 빠른 전환 바 -->
+          <div class="sample-bar" id="sampleQuickBar" role="group" aria-label="대표 샘플 A B C 빠른 재생">
+            <button class="sample-btn is-active" type="button" data-sample-id="sample-a">
+              <span class="sample-tag mono">샘플 A</span>
+              <span class="sample-name">재즈힙합 · 붐뱁</span>
+              <span class="sample-meta mono">92 BPM</span>
+            </button>
+            <button class="sample-btn" type="button" data-sample-id="sample-b">
+              <span class="sample-tag mono">샘플 B</span>
+              <span class="sample-name">업리프팅 트랜스</span>
+              <span class="sample-meta mono">138 BPM</span>
+            </button>
+            <button class="sample-btn" type="button" data-sample-id="sample-c">
+              <span class="sample-tag mono">샘플 C</span>
+              <span class="sample-name">펑크 · 디스코 EDM</span>
+              <span class="sample-meta mono">124 BPM</span>
+            </button>
+          </div>
+
+          <!-- Dark OLED Mastering Bay -->
+          <div class="oled-bay">
+            <div class="oled-top">
+              <div class="oled-song-meta">
+                <strong id="songTitle" class="oled-title">초기화 중…</strong>
+                <span id="songSpecs" class="oled-sub mono">48 kHz · openDAW Rust/WASM + SpessaSynth SF2</span>
+              </div>
+              <div class="oled-badges">
+                <span id="lufsBadge" class="oled-pill mono">-- LUFS</span>
+                <span id="peakBadge" class="oled-pill mono">-- dBTP</span>
+                <span id="isoBadge" class="oled-pill mono">WASM</span>
+              </div>
+            </div>
+
+            <div class="oled-transport">
+              <div class="transport-left">
+                <button id="btnPlay" class="oled-btn oled-btn-play" type="button" disabled>
+                  <span class="led-dot" aria-hidden="true"></span>
+                  <span id="btnPlayText">재생</span>
+                </button>
+                <button id="btnStop" class="oled-btn" type="button" disabled>정지</button>
+                <button id="btnLoop" class="oled-btn is-on" type="button" aria-pressed="true">루프</button>
+                <button id="btnClearSectionLoop" class="oled-btn" type="button" hidden>구간 루프 해제</button>
+              </div>
+              <div class="transport-right">
+                <button id="btnExportWav" class="oled-btn oled-btn-primary mono" type="button" disabled>48kHz WAV</button>
+                <button id="btnExportMidi" class="oled-btn mono" type="button" disabled>MIDI</button>
+                <button id="btnExportOd" class="oled-btn mono" type="button" disabled title="openDAW 네이티브 프로젝트(.od) 다운로드">.od</button>
+              </div>
+            </div>
+
+            <div class="scope-row">
+              <canvas id="scopeCanvas" class="scope-canvas" width="960" height="104" aria-label="실시간 오디오 파형 및 주파수 스펙트럼"></canvas>
+              <div class="vu-meters" aria-hidden="true">
+                <div class="vu-col"><div class="vu-bar"><div id="vuL" class="vu-fill"></div></div><span class="mono">L</span></div>
+                <div class="vu-col"><div class="vu-bar"><div id="vuR" class="vu-fill"></div></div><span class="mono">R</span></div>
+              </div>
+            </div>
+
+            <!-- 인터랙티브 편곡 구간 타임라인 -->
+            <div class="timeline-block">
+              <div class="timeline-head">
+                <span id="timeCur" class="mono time-read">00:00.0</span>
+                <span id="liveSectionReadout" class="mono live-readout">대기 중</span>
+                <span id="timeDur" class="mono time-read">00:00.0</span>
+              </div>
+              <div id="sectionBar" class="section-bar" role="slider" tabindex="0" aria-label="곡 구간 및 재생 위치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div id="sectionBlocks" class="section-blocks"></div>
+                <div id="seekFill" class="seek-fill"></div>
+                <div id="seekHead" class="seek-head"></div>
+              </div>
+            </div>
+
+            <!-- 렌더 진행 바 & 상태 -->
+            <div class="oled-foot">
+              <div class="progress-wrap">
+                <div class="progress-track"><div id="renderFill" class="progress-fill"></div></div>
+                <span id="renderStatus" class="mono status-msg">엔진 초기화 중…</span>
+              </div>
+              <span class="mono key-hints"><kbd>Space</kbd> 재생 · 구간 더블클릭 반복</span>
+            </div>
+          </div>
+
+          <!-- 듀얼 엔진 스템 밸런스 콘솔 (실시간 0ms 반영 + WAV 반영) -->
+          <div class="stem-rack" aria-label="듀얼 엔진 실시간 스템 밸런스">
+            <div class="stem-strip">
+              <div class="stem-label">
+                <span class="eng-dot eng-opendaw" aria-hidden="true"></span>
+                <strong>openDAW 신스·드럼</strong>
+                <span id="odStemStat" class="mono stem-stat">—</span>
+              </div>
+              <div class="stem-controls">
+                <input id="sliderOpendaw" class="hw-range" type="range" min="0" max="150" value="100" aria-label="openDAW 스템 볼륨">
+                <span id="valOpendaw" class="mono stem-pct">100%</span>
+                <button id="muteOpendaw" class="hw-btn hw-btn-xs mono" type="button" aria-pressed="false" title="openDAW 신스·드럼 뮤트">M</button>
+                <button id="soloOpendaw" class="hw-btn hw-btn-xs mono" type="button" aria-pressed="false" title="openDAW 신스·드럼 솔로">S</button>
+              </div>
+            </div>
+
+            <div class="stem-strip">
+              <div class="stem-label">
+                <span class="eng-dot eng-sf2" aria-hidden="true"></span>
+                <strong>SF2 실악기</strong>
+                <span id="sf2StemStat" class="mono stem-stat">GeneralUser-GS.sf2</span>
+              </div>
+              <div class="stem-controls">
+                <input id="sliderSf2" class="hw-range" type="range" min="0" max="150" value="100" aria-label="SpessaSynth SF2 스템 볼륨">
+                <span id="valSf2" class="mono stem-pct">100%</span>
+                <button id="muteSf2" class="hw-btn hw-btn-xs mono" type="button" aria-pressed="false" title="SF2 실악기 뮤트">M</button>
+                <button id="soloSf2" class="hw-btn hw-btn-xs mono" type="button" aria-pressed="false" title="SF2 실악기 솔로">S</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 트랙 채널 스트립 & 실시간 오토메이션 모니터 -->
+          <div class="tracks-section">
+            <div class="tracks-head">
+              <h2 class="sub-heading">트랙 구성 · 실시간 오토메이션</h2>
+              <span id="trackSummary" class="mono meta-pill">0 트랙</span>
+            </div>
+            <div id="trackGrid" class="track-grid" aria-label="현재 곡 트랙 및 오토메이션 상태"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="/v4/v4-app.js" type="module"></script>
+</body>
+</html>

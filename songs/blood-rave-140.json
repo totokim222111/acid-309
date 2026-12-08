@@ -1,0 +1,316 @@
+{
+  "version": "acid309.song.v1",
+  "title": "Blood Rave 140",
+  "bpm": 140,
+  "swing": 0.51,
+  "key": "E",
+  "scale": "minor",
+  "mix": {
+    "sidechain": 0.74,
+    "width": 1.26,
+    "glue": 0.58
+  },
+  "tb303A": {
+    "waveform": "saw",
+    "cutoff": 240,
+    "resonance": 0.91,
+    "envMod": 0.86,
+    "decay": 0.28,
+    "accent": 0.95,
+    "drive": 0.82,
+    "driveMode": "fuzz",
+    "lfoRate": 7,
+    "lfoDepth": 0.08,
+    "delayMix": 0.16,
+    "delayTimeSteps": 3,
+    "delayFeedback": 0.38,
+    "level": 0.74,
+    "pan": -0.03
+  },
+  "tb303B": {
+    "waveform": "saw",
+    "cutoff": 1400,
+    "resonance": 0.94,
+    "envMod": 0.82,
+    "decay": 0.25,
+    "accent": 0.92,
+    "drive": 0.86,
+    "driveMode": "overdrive",
+    "lfoRate": 9,
+    "lfoDepth": 0.14,
+    "delayMix": 0.44,
+    "delayTimeSteps": 3,
+    "delayFeedback": 0.56,
+    "level": 0.36,
+    "pan": 0.26
+  },
+  "pad": {
+    "preset": "junoStrings",
+    "cutoff": 1800,
+    "resonance": 0.26,
+    "attack": 0.06,
+    "release": 1.1,
+    "detune": 0.68,
+    "chorusMix": 0.82,
+    "reverbMix": 0.78,
+    "level": 0.44,
+    "pan": 0.02
+  },
+  "drums": {
+    "kit": "909-detroit",
+    "level": 0.88,
+    "reverb": 0.28,
+    "punch": 0.72,
+    "bd": { "level": 1, "tune": -2, "decay": 0.3, "tone": 0.5 },
+    "sd": { "level": 0.76, "tune": 0, "decay": 0.24, "tone": 0.6, "snappy": 0.8 },
+    "ch": { "level": 0.56, "tone": 0.62, "decay": 0.06 },
+    "oh": { "level": 0.82, "decay": 0.28, "tone": 0.64 },
+    "cp": { "level": 0.82, "tone": 0.6 },
+    "rs": { "level": 0.48, "tone": 0.64 }
+  },
+  "patterns": {
+    "tb303": {
+      "R1": { "steps": "E2! . . E2 G2! . E2~ B2 . . E2! . G2~ E2 . ." },
+      "R2": { "steps": "E2! . E2~ E3! . . G2!~ E2 . . B2!~ G2 . E2! F#2~ E2" },
+      "R3": { "steps": "E2! . E2~ E3! . . G2!~ B2 . E3!~ D3 . B2!~ G2 E2! ." },
+      "R4": { "steps": "E2! . E3!~ G3! . . E2! B2~ E3! . D3!~ B2 . G2!~ E2 F#2!*2" },
+      "R5": { "steps": "E2 . . . G2~ E2 . . B2!~ D3 . . . A2~ G2 ." },
+      "S1": { "steps": ". . . . . . E4!~ G4! . . . . . . . ." },
+      "S2": { "steps": ". . . . . . E4!~ G4! . . . . . . B3! ." },
+      "S3": { "steps": ". . . E4!~ G4! . . . . . . B3!~ E4! . . ." }
+    },
+    "pad": {
+      "P1": { "steps": "Em4 - - - - - - - - - - - Cmaj4 - - -" },
+      "P2": { "steps": "Em4 - - - - - - - Cmaj4 - - - Bm4 - - -" },
+      "P3": { "steps": "E4+G4+B4! - - - - - - - C4+E4+G4! - - - D4+F#4+A4 - - -" },
+      "P4": { "steps": "Em7@4 - - - - - - - C4+E4+G4+B4 - - - D4+F#4+A4 - - -" }
+    },
+    "drums": {
+      "D1": {
+        "tracks": {
+          "bd": "X...X...X...X...",
+          "ch": "x.o.x.o.x.o.x.o.",
+          "oh": "..x...x...x...x.",
+          "rs": "...........o...."
+        }
+      },
+      "D2": {
+        "tracks": {
+          "bd": "X...X...X...X...",
+          "ch": "XoxoxoxxXoxoxoxx",
+          "oh": "..X...X...X...X.",
+          "cp": "....X.......X...",
+          "rs": ".......o.......o"
+        }
+      },
+      "D3": {
+        "tracks": {
+          "bd": "X...X...X...X..o",
+          "sd": "....x.......x..r",
+          "ch": "XoxxXoxxXoxxXoxx",
+          "oh": "..X...X...X...X.",
+          "cp": "....X.......X...",
+          "rs": "...o.......o...."
+        }
+      },
+      "D4": {
+        "tracks": {
+          "bd": "X...X...X...X...",
+          "sd": "....X.......X..g",
+          "ch": "XoxxXoxxXoxxXoxx",
+          "oh": "..X...X...X...X.",
+          "cp": "....X.......X...",
+          "rs": ".......o.......o"
+        }
+      },
+      "D5": {
+        "tracks": {
+          "sd": ".......g.....r.R",
+          "ch": "x.o.x.o.x.o.x.or",
+          "oh": "..o...o...o...x.",
+          "rs": "....o.......o..."
+        }
+      },
+      "D6": {
+        "tracks": {
+          "bd": "X...X...X...X..o",
+          "sd": "....X..g....X..g",
+          "ch": "XxxxXxxxXxxxXxxx",
+          "oh": "..X...X...X...X.",
+          "cp": "....X.......X...",
+          "rs": "...o.......o...o"
+        }
+      }
+    }
+  },
+  "arrangement": [
+    {
+      "name": "Sub Hammer Intro",
+      "bars": 8,
+      "tb303A": "R1",
+      "tb303B": null,
+      "pad": null,
+      "drums": "D1",
+      "tb303ADriveMode": "classic",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 190, "to": 520, "curve": "exp" },
+        { "target": "tb303A.resonance", "from": 0.8, "to": 0.88, "curve": "linear" },
+        { "target": "tb303A.drive", "from": 0.25, "to": 0.62, "curve": "linear" },
+        { "target": "tb303A.level", "from": 0.44, "to": 0.64, "curve": "linear" },
+        { "target": "drums.level", "from": 0.72, "to": 0.86, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Steel Groove",
+      "bars": 8,
+      "tb303A": "R2",
+      "tb303B": null,
+      "pad": "P1",
+      "drums": "D2",
+      "tb303ADriveMode": "overdrive",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 520, "to": 1250, "curve": "exp" },
+        { "target": "tb303A.resonance", "from": 0.88, "to": 0.92, "curve": "linear" },
+        { "target": "tb303A.drive", "from": 0.62, "to": 0.84, "curve": "linear" },
+        { "target": "tb303A.level", "from": 0.64, "to": 0.74, "curve": "linear" },
+        { "target": "pad.cutoff", "from": 750, "to": 1900, "curve": "exp" },
+        { "target": "pad.level", "from": 0.14, "to": 0.38, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Vampire Tension",
+      "bars": 12,
+      "tb303A": "R2",
+      "tb303B": "S1",
+      "pad": "P2",
+      "drums": "D2",
+      "tb303ADriveMode": "overdrive",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 1250, "to": 1950, "curve": "exp" },
+        { "target": "tb303A.lfoDepth", "from": 0.06, "to": 0.18, "curve": "linear" },
+        { "target": "tb303B.level", "from": 0.16, "to": 0.34, "curve": "linear" },
+        { "target": "tb303B.cutoff", "from": 1100, "to": 2600, "curve": "exp" },
+        { "target": "pad.cutoff", "from": 1600, "to": 3200, "curve": "exp" },
+        { "target": "pad.level", "from": 0.36, "to": 0.44, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Razor Acid Build",
+      "bars": 12,
+      "tb303A": "R3",
+      "tb303B": "S2",
+      "pad": "P2",
+      "drums": "D3",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 1350, "to": 4200, "curve": "exp" },
+        { "target": "tb303A.resonance", "from": 0.91, "to": 0.97, "curve": "linear" },
+        { "target": "tb303A.drive", "from": 0.82, "to": 0.98, "curve": "linear" },
+        { "target": "tb303A.level", "from": 0.68, "to": 0.84, "curve": "linear" },
+        { "target": "tb303A.lfoDepth", "from": 0.12, "to": 0.32, "curve": "linear" },
+        { "target": "tb303B.cutoff", "from": 1700, "to": 4000, "curve": "exp" },
+        { "target": "drums.level", "from": 0.8, "to": 0.9, "curve": "linear" },
+        { "target": "drums.reverb", "from": 0.24, "to": 0.42, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Blood Rave Drop",
+      "bars": 16,
+      "tb303A": "R3",
+      "tb303B": "S2",
+      "pad": "P3",
+      "drums": "D4",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 3800, "to": 1850, "curve": "exp" },
+        { "target": "tb303A.resonance", "from": 0.96, "to": 0.93, "curve": "linear" },
+        { "target": "tb303A.drive", "from": 0.96, "to": 0.9, "curve": "linear" },
+        { "target": "tb303A.level", "from": 0.8, "to": 0.86, "curve": "linear" },
+        { "target": "tb303A.lfoDepth", "from": 0.2, "to": 0.34, "curve": "linear" },
+        { "target": "tb303B.cutoff", "from": 3200, "to": 2000, "curve": "exp" },
+        { "target": "tb303B.level", "from": 0.32, "to": 0.4, "curve": "linear" },
+        { "target": "pad.cutoff", "from": 2200, "to": 3800, "curve": "exp" },
+        { "target": "pad.level", "from": 0.38, "to": 0.44, "curve": "linear" },
+        { "target": "drums.level", "from": 0.88, "to": 0.92, "curve": "linear" },
+        { "target": "mix.sidechain", "from": 0.72, "to": 0.8, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Cathedral Break",
+      "bars": 8,
+      "tb303A": "R5",
+      "tb303B": null,
+      "pad": "P4",
+      "drums": "D5",
+      "tb303ADriveMode": "classic",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 220, "to": 2400, "curve": "exp" },
+        { "target": "tb303A.resonance", "from": 0.82, "to": 0.95, "curve": "linear" },
+        { "target": "tb303A.drive", "from": 0.22, "to": 0.76, "curve": "linear" },
+        { "target": "tb303A.level", "from": 0.22, "to": 0.52, "curve": "linear" },
+        { "target": "tb303A.lfoDepth", "from": 0.04, "to": 0.32, "curve": "linear" },
+        { "target": "pad.cutoff", "from": 1050, "to": 4200, "curve": "exp" },
+        { "target": "pad.reverbMix", "from": 0.76, "to": 0.94, "curve": "linear" },
+        { "target": "pad.level", "from": 0.36, "to": 0.54, "curve": "linear" },
+        { "target": "drums.level", "from": 0.34, "to": 0.56, "curve": "linear" },
+        { "target": "mix.sidechain", "from": 0.14, "to": 0.34, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Siren Frenzy Build",
+      "bars": 8,
+      "tb303A": "R4",
+      "tb303B": "S3",
+      "pad": "P2",
+      "drums": "D3",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 1900, "to": 5200, "curve": "exp" },
+        { "target": "tb303A.resonance", "from": 0.93, "to": 0.98, "curve": "linear" },
+        { "target": "tb303A.drive", "from": 0.84, "to": 1, "curve": "linear" },
+        { "target": "tb303A.level", "from": 0.72, "to": 0.88, "curve": "linear" },
+        { "target": "tb303A.lfoDepth", "from": 0.22, "to": 0.42, "curve": "linear" },
+        { "target": "tb303A.lfoRate", "from": 7, "to": 12, "curve": "exp" },
+        { "target": "tb303B.cutoff", "from": 2000, "to": 4800, "curve": "exp" },
+        { "target": "tb303B.level", "from": 0.32, "to": 0.44, "curve": "linear" },
+        { "target": "drums.level", "from": 0.8, "to": 0.92, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Crimson Peak",
+      "bars": 20,
+      "tb303A": "R4",
+      "tb303B": "S3",
+      "pad": "P3",
+      "drums": "D6",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 4400, "to": 1950, "curve": "exp" },
+        { "target": "tb303A.resonance", "from": 0.98, "to": 0.94, "curve": "linear" },
+        { "target": "tb303A.drive", "from": 1, "to": 0.94, "curve": "linear" },
+        { "target": "tb303A.level", "from": 0.86, "to": 0.82, "curve": "linear" },
+        { "target": "tb303A.lfoDepth", "from": 0.4, "to": 0.24, "curve": "linear" },
+        { "target": "tb303A.lfoRate", "from": 11, "to": 8, "curve": "linear" },
+        { "target": "tb303B.cutoff", "from": 4200, "to": 2400, "curve": "exp" },
+        { "target": "tb303B.level", "from": 0.42, "to": 0.36, "curve": "linear" },
+        { "target": "pad.cutoff", "from": 3800, "to": 2600, "curve": "exp" },
+        { "target": "pad.level", "from": 0.44, "to": 0.4, "curve": "linear" },
+        { "target": "drums.level", "from": 0.92, "to": 0.88, "curve": "linear" },
+        { "target": "mix.sidechain", "from": 0.8, "to": 0.72, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Cold Steel Outro",
+      "bars": 8,
+      "tb303A": "R1",
+      "tb303B": null,
+      "pad": "P1",
+      "drums": "D1",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 1600, "to": 200, "curve": "exp" },
+        { "target": "tb303A.resonance", "from": 0.88, "to": 0.72, "curve": "linear" },
+        { "target": "tb303A.drive", "from": 0.62, "to": 0.14, "curve": "linear" },
+        { "target": "tb303A.level", "from": 0.56, "to": 0.34, "curve": "linear" },
+        { "target": "tb303A.lfoDepth", "from": 0.16, "to": 0, "curve": "linear" },
+        { "target": "pad.cutoff", "from": 2000, "to": 650, "curve": "exp" },
+        { "target": "drums.level", "from": 0.78, "to": 0.48, "curve": "linear" }
+      ]
+    }
+  ]
+}

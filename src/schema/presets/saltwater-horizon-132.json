@@ -1,0 +1,297 @@
+{
+  "version": "acid309.song.v1",
+  "title": "Saltwater Horizon 132",
+  "bpm": 132,
+  "swing": 0.51,
+  "key": "F#",
+  "scale": "minor",
+  "mix": {
+    "sidechain": 0.64,
+    "width": 1.38,
+    "glue": 0.46
+  },
+  "tb303A": {
+    "waveform": "saw",
+    "cutoff": 260,
+    "resonance": 0.36,
+    "envMod": 0.48,
+    "decay": 0.26,
+    "accent": 0.56,
+    "drive": 0.14,
+    "driveMode": "classic",
+    "lfoRate": 2,
+    "lfoDepth": 0,
+    "delayMix": 0.16,
+    "delayTimeSteps": 3,
+    "delayFeedback": 0.34,
+    "level": 0.66,
+    "pan": -0.02
+  },
+  "tb303B": {
+    "waveform": "saw",
+    "cutoff": 1450,
+    "resonance": 0.34,
+    "envMod": 0.56,
+    "decay": 0.3,
+    "accent": 0.62,
+    "drive": 0.06,
+    "driveMode": "classic",
+    "lfoRate": 4,
+    "lfoDepth": 0.04,
+    "delayMix": 0.54,
+    "delayTimeSteps": 3,
+    "delayFeedback": 0.58,
+    "level": 0.5,
+    "pan": 0.24
+  },
+  "pad": {
+    "preset": "ravePad",
+    "cutoff": 2200,
+    "resonance": 0.22,
+    "attack": 0.075,
+    "release": 1.45,
+    "detune": 0.72,
+    "chorusMix": 0.88,
+    "reverbMix": 0.88,
+    "level": 0.74,
+    "pan": -0.02
+  },
+  "drums": {
+    "kit": "909-detroit",
+    "level": 0.82,
+    "reverb": 0.34,
+    "punch": 0.44,
+    "bd": { "level": 0.94, "tune": -1, "decay": 0.28, "tone": 0.46 },
+    "sd": { "level": 0.58, "tune": 1, "decay": 0.2, "tone": 0.68, "snappy": 0.74 },
+    "ch": { "level": 0.58, "tone": 0.78, "decay": 0.055 },
+    "oh": { "level": 0.86, "decay": 0.3, "tone": 0.82 },
+    "cp": { "level": 0.7, "tone": 0.72 },
+    "rs": { "level": 0.44, "tone": 0.78 }
+  },
+  "patterns": {
+    "tb303": {
+      "B1": { "steps": ". F#2! . F#2 . . F#2! F#2 . D2! . D2 . E2! . E2" },
+      "B2": { "steps": ". F#2! F#2~ F#2 . F#2! A2~ F#2 . D2! D2~ D2 . E2! G#2~ E2" },
+      "B3": { "steps": ". F#2! F#2~ C#3 . F#2! A2~ F#2 . D2! D2~ A2 . E2! B2~ G#2" },
+      "B4": { "steps": ". A2! A2~ C#3 . E2! B2~ G#2 . D2! D2~ A2 . E2! G#2~ E2" },
+      "B5": { "steps": "F#2 . . . . . . . D2 . . . E2 . . ." },
+      "A1": { "steps": ". C#4 . F#4 . A4! . E4 . D4 . A4 . F#4! . E4" },
+      "A2": { "steps": ". C#4! F#4~ A4 . E4! . C#4 . D4! F#4~ A4 . G#4! E4~ B3" },
+      "A3": { "steps": ". E4! A4~ C#5 . B4! G#4~ E4 . F#4! A4~ D5 . C#5! B4~ G#4" },
+      "A4": { "steps": ". C#4 . . . F#4!~ A4 . . D4 . . . G#4!~ E4 ." }
+    },
+    "pad": {
+      "H1": { "steps": "F#3+A3+C#4+E4 - - - - - - - D3+F#3+A3+C#4 - - - - - - -" },
+      "H2": { "steps": "F#4+A4+C#5 - - - - - - - D4+F#4+A4 - - - E4+G#4+B4 - - -" },
+      "H3": { "steps": "A4+C#5+E5! - - - - - - - E4+G#4+B4 - - - D4+F#4+A4 - - -" },
+      "H4": { "steps": "F#3+A3+C#4+E4 - - - - - - - D4+F#4+A4+C#5 - - - A3+C#4+E4+G#4 - - -" },
+      "H5": { "steps": "F#4+A4+C#5+F#5! - - - - - - - D4+F#4+A4+D5! - - - E4+G#4+B4+E5! - - -" },
+      "H6": { "steps": "A4+C#5+E5+A5! - - - - - - - E4+G#4+B4+E5! - - - D4+F#4+A4+D5! - - -" }
+    },
+    "drums": {
+      "TR1": {
+        "tracks": {
+          "bd": "X...X...X...X...",
+          "ch": "o.x.o.x.o.x.o.x.",
+          "oh": "..o...o...o...o."
+        }
+      },
+      "TR2": {
+        "tracks": {
+          "bd": "X...X...X...X...",
+          "ch": "o.x.o.x.o.x.o.x.",
+          "oh": "..x...x...x...x.",
+          "cp": "....x.......x...",
+          "rs": "...........o...."
+        }
+      },
+      "TR3": {
+        "tracks": {
+          "bd": "X...X...X...X...",
+          "sd": "..............o.",
+          "ch": "xoxoxoxoxoxoxoxo",
+          "oh": "..X...X...X...X.",
+          "cp": "....X.......X...",
+          "rs": "...o.......o...."
+        }
+      },
+      "TR4": {
+        "tracks": {
+          "bd": "X...X...X...X...",
+          "ch": "xoxoxoxoxoxoxoxo",
+          "oh": "..X...X...X...X.",
+          "cp": "....X.......X...",
+          "rs": ".......o.......o"
+        }
+      },
+      "TR5": {
+        "tracks": {
+          "ch": "..o...o...o...o.",
+          "rs": ".......g........"
+        }
+      },
+      "TR6": {
+        "tracks": {
+          "bd": "X...X...X...X...",
+          "sd": "....o.......o.rR",
+          "ch": "xoxoxoxoxoxoxoxo",
+          "oh": "..X...X...X...X.",
+          "cp": "....X.......X...",
+          "rs": "...o.......o...o"
+        }
+      }
+    }
+  },
+  "arrangement": [
+    {
+      "name": "Balearic Dawn",
+      "bars": 8,
+      "tb303A": "B1",
+      "tb303B": null,
+      "pad": "H1",
+      "drums": "TR1",
+      "padPreset": "junoStrings",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 190, "to": 440, "curve": "exp" },
+        { "target": "tb303A.level", "from": 0.42, "to": 0.62, "curve": "linear" },
+        { "target": "pad.cutoff", "from": 680, "to": 1650, "curve": "exp" },
+        { "target": "pad.level", "from": 0.34, "to": 0.62, "curve": "linear" },
+        { "target": "drums.level", "from": 0.62, "to": 0.78, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Ibiza Horizon",
+      "bars": 8,
+      "tb303A": "B2",
+      "tb303B": "A1",
+      "pad": "H2",
+      "drums": "TR2",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 440, "to": 680, "curve": "exp" },
+        { "target": "tb303B.cutoff", "from": 900, "to": 2400, "curve": "exp" },
+        { "target": "tb303B.level", "from": 0.22, "to": 0.46, "curve": "linear" },
+        { "target": "pad.cutoff", "from": 1500, "to": 3100, "curve": "exp" },
+        { "target": "pad.level", "from": 0.58, "to": 0.7, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Ocean Swell",
+      "bars": 12,
+      "tb303A": "B2",
+      "tb303B": "A2",
+      "pad": "H2",
+      "drums": "TR2",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 560, "to": 820, "curve": "exp" },
+        { "target": "tb303B.cutoff", "from": 1900, "to": 3600, "curve": "exp" },
+        { "target": "pad.cutoff", "from": 2400, "to": 4200, "curve": "exp" },
+        { "target": "pad.level", "from": 0.66, "to": 0.74, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Sunburst Lift",
+      "bars": 12,
+      "tb303A": "B3",
+      "tb303B": "A2",
+      "pad": "H3",
+      "drums": "TR3",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 620, "to": 1080, "curve": "exp" },
+        { "target": "tb303B.cutoff", "from": 2200, "to": 4800, "curve": "exp" },
+        { "target": "tb303B.level", "from": 0.44, "to": 0.54, "curve": "linear" },
+        { "target": "pad.cutoff", "from": 2800, "to": 5400, "curve": "exp" },
+        { "target": "pad.level", "from": 0.68, "to": 0.78, "curve": "linear" },
+        { "target": "drums.reverb", "from": 0.32, "to": 0.48, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Saltwater Anthem",
+      "bars": 16,
+      "tb303A": "B3",
+      "tb303B": "A3",
+      "pad": "H5",
+      "drums": "TR4",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 980, "to": 680, "curve": "exp" },
+        { "target": "tb303A.level", "from": 0.68, "to": 0.72, "curve": "linear" },
+        { "target": "tb303B.cutoff", "from": 5600, "to": 3400, "curve": "exp" },
+        { "target": "tb303B.level", "from": 0.54, "to": 0.48, "curve": "linear" },
+        { "target": "pad.cutoff", "from": 7200, "to": 5200, "curve": "exp" },
+        { "target": "pad.level", "from": 0.78, "to": 0.74, "curve": "linear" },
+        { "target": "drums.level", "from": 0.84, "to": 0.86, "curve": "linear" },
+        { "target": "mix.sidechain", "from": 0.66, "to": 0.72, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Celtic Sea Break",
+      "bars": 12,
+      "tb303A": "B5",
+      "tb303B": "A4",
+      "pad": "H4",
+      "drums": "TR5",
+      "padPreset": "junoStrings",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 180, "to": 420, "curve": "exp" },
+        { "target": "tb303A.level", "from": 0.24, "to": 0.42, "curve": "linear" },
+        { "target": "tb303B.cutoff", "from": 1100, "to": 3800, "curve": "exp" },
+        { "target": "tb303B.delayMix", "from": 0.54, "to": 0.68, "curve": "linear" },
+        { "target": "tb303B.level", "from": 0.34, "to": 0.5, "curve": "linear" },
+        { "target": "pad.cutoff", "from": 850, "to": 5200, "curve": "exp" },
+        { "target": "pad.reverbMix", "from": 0.86, "to": 0.96, "curve": "linear" },
+        { "target": "pad.level", "from": 0.52, "to": 0.78, "curve": "linear" },
+        { "target": "drums.level", "from": 0.22, "to": 0.4, "curve": "linear" },
+        { "target": "mix.sidechain", "from": 0.1, "to": 0.24, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Tidal Euphoria Build",
+      "bars": 8,
+      "tb303A": "B4",
+      "tb303B": "A3",
+      "pad": "H3",
+      "drums": "TR6",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 380, "to": 1180, "curve": "exp" },
+        { "target": "tb303B.cutoff", "from": 2400, "to": 5600, "curve": "exp" },
+        { "target": "pad.cutoff", "from": 3400, "to": 6400, "curve": "exp" },
+        { "target": "pad.level", "from": 0.7, "to": 0.82, "curve": "linear" },
+        { "target": "drums.level", "from": 0.66, "to": 0.86, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Endless Horizon Peak",
+      "bars": 16,
+      "tb303A": "B4",
+      "tb303B": "A3",
+      "pad": "H6",
+      "drums": "TR4",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 1100, "to": 720, "curve": "exp" },
+        { "target": "tb303A.level", "from": 0.72, "to": 0.68, "curve": "linear" },
+        { "target": "tb303B.cutoff", "from": 6400, "to": 3800, "curve": "exp" },
+        { "target": "tb303B.level", "from": 0.56, "to": 0.5, "curve": "linear" },
+        { "target": "pad.cutoff", "from": 7600, "to": 5400, "curve": "exp" },
+        { "target": "pad.level", "from": 0.82, "to": 0.76, "curve": "linear" },
+        { "target": "drums.level", "from": 0.88, "to": 0.84, "curve": "linear" },
+        { "target": "mix.sidechain", "from": 0.72, "to": 0.64, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Sunset Fade",
+      "bars": 8,
+      "tb303A": "B1",
+      "tb303B": "A4",
+      "pad": "H1",
+      "drums": "TR1",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 680, "to": 190, "curve": "exp" },
+        { "target": "tb303A.level", "from": 0.52, "to": 0.3, "curve": "linear" },
+        { "target": "tb303B.cutoff", "from": 2600, "to": 780, "curve": "exp" },
+        { "target": "tb303B.level", "from": 0.36, "to": 0.16, "curve": "linear" },
+        { "target": "pad.cutoff", "from": 3600, "to": 720, "curve": "exp" },
+        { "target": "pad.level", "from": 0.66, "to": 0.4, "curve": "linear" },
+        { "target": "drums.level", "from": 0.72, "to": 0.38, "curve": "linear" }
+      ]
+    }
+  ]
+}

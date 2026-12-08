@@ -1,0 +1,43 @@
+# Synology Container Manager / Docker Compose 배포용
+# 경로: /volume1/docker/acid309
+name: acid309
+
+services:
+  acid309:
+    image: node:22-alpine
+    container_name: acid309
+    user: "${ACID309_UID:-1026}:${ACID309_GID:-100}"
+    working_dir: /srv
+    command: ["node", "/srv/bin/acid309.js", "serve", "--port", "3090"]
+    # NAS의 Docker 주소 풀 고갈을 피하기 위해 기본 bridge 네트워크 사용
+    network_mode: bridge
+    ports:
+      - "127.0.0.1:${ACID309_HOST_PORT:-62080}:3090"
+    volumes:
+      - ./package.json:/srv/package.json:ro
+      - ./bin:/srv/bin:ro
+      - ./src:/srv/src:ro
+      - ./public:/srv/public:ro
+      - ./docs:/srv/docs:ro
+      - ./renders:/srv/renders
+    environment:
+      TZ: Asia/Seoul
+      NODE_ENV: production
+      ACID309_HOST: "0.0.0.0"
+      ACID309_PORT: "3090"
+      ACID309_ALLOWED_HOSTS: "${ACID309_ALLOWED_HOSTS:-acid309.8mina.com}"
+      ACID309_RENDER_DIR: "/srv/renders"
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3090/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"

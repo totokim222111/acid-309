@@ -1,0 +1,178 @@
+{
+  "version": "acid309.song.v1",
+  "title": "Tweekin Higher State 138",
+  "bpm": 138,
+  "swing": 0.53,
+  "key": "F",
+  "scale": "phrygian",
+  "tb303A": {
+    "waveform": "saw",
+    "cutoff": 240,
+    "resonance": 0.86,
+    "envMod": 0.78,
+    "decay": 0.28,
+    "accent": 0.88,
+    "drive": 0.44,
+    "delayMix": 0.14,
+    "delayTimeSteps": 3,
+    "delayFeedback": 0.38,
+    "level": 0.82,
+    "pan": -0.08
+  },
+  "tb303B": {
+    "waveform": "square",
+    "cutoff": 920,
+    "resonance": 0.74,
+    "envMod": 0.56,
+    "decay": 0.2,
+    "accent": 0.74,
+    "drive": 0.32,
+    "delayMix": 0.32,
+    "delayTimeSteps": 3,
+    "delayFeedback": 0.46,
+    "level": 0.44,
+    "pan": 0.28
+  },
+  "drums": {
+    "level": 0.9,
+    "bd": { "level": 0.96, "tune": -1, "decay": 0.22 },
+    "sd": { "level": 0.58, "snappy": 0.78, "tone": 0.62 },
+    "ch": { "level": 0.46, "tone": 0.68, "decay": 0.042 },
+    "oh": { "level": 0.54, "decay": 0.26 },
+    "cp": { "level": 0.68 },
+    "rs": { "level": 0.5, "tone": 0.72 }
+  },
+  "patterns": {
+    "tb303": {
+      "W1": { "steps": "F2! . F2 . Gb2~ F2 . . C2! . F2~ Ab2 . F2 . ." },
+      "W2": { "steps": "F2! . F2~ F3! . Eb3 . C3! F2~ Gb2 . Ab2! F2 . C3~ Bb2" },
+      "W3": { "steps": "F2! F2~ F3! Gb3!~ F3 . C3!~ Ab2 F2!~ F3! Eb3! . C3~ Bb2! Ab2! F2" },
+      "W4": { "steps": "F2! . F3!~ Gb3! F3! . C3!~ F3 . Eb3!~ C3 Bb2! F2~ Ab2! Gb2! ." },
+      "W5": { "steps": "F2 . . Gb2~ F2 . . . C3!~ Eb3 . . Ab2~ Gb2 . ." },
+      "S1": { "steps": ". . . C3! . . . Gb3~ F3 . . . . Eb3! . ." },
+      "S2": { "steps": ". . C4! . . Gb3!~ F3 . . Eb3! . C4~ Bb3 . Ab3! ." }
+    },
+    "drums": {
+      "R1": {
+        "tracks": {
+          "bd": "X...x...X...x...",
+          "ch": "..o...x...o...x.",
+          "rs": ".......o.......o"
+        }
+      },
+      "R2": {
+        "tracks": {
+          "bd": "X...x...X...x...",
+          "ch": ".o.x..o..o.x..o.",
+          "oh": "..x...o...x...x.",
+          "cp": "....x.......x...",
+          "rs": "...o.......o...x"
+        }
+      },
+      "R3": {
+        "tracks": {
+          "bd": "X...x...X...x...",
+          "sd": "............o.ox",
+          "ch": "xoxoxoxoxoxoxoxo",
+          "oh": "..x...x...x...X.",
+          "cp": "....X.......X...",
+          "rs": "...x..o...x..o.."
+        }
+      },
+      "R4": {
+        "tracks": {
+          "bd": "X...x...X...x..o",
+          "sd": "....o.......x..x",
+          "ch": ".o.x.o.x.o.x.o.x",
+          "oh": "..X...x...X...X.",
+          "cp": "....X.......X...",
+          "rs": "...x..o..x..o..x"
+        }
+      }
+    }
+  },
+  "arrangement": [
+    {
+      "name": "Pulse Intro",
+      "bars": 4,
+      "tb303A": "W1",
+      "tb303B": null,
+      "drums": "R1",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 180, "to": 340, "curve": "exp" },
+        { "target": "tb303A.resonance", "from": 0.72, "to": 0.8, "curve": "linear" },
+        { "target": "drums.level", "from": 0.64, "to": 0.8, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Hypnotic Groove",
+      "bars": 8,
+      "tb303A": "W2",
+      "tb303B": null,
+      "drums": "R2",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 340, "to": 920, "curve": "exp" },
+        { "target": "tb303A.resonance", "from": 0.8, "to": 0.86, "curve": "linear" },
+        { "target": "tb303A.drive", "from": 0.34, "to": 0.48, "curve": "linear" },
+        { "target": "drums.level", "from": 0.8, "to": 0.9, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Tweekin Build",
+      "bars": 8,
+      "tb303A": "W3",
+      "tb303B": "S1",
+      "drums": "R3",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 920, "to": 4400, "curve": "exp" },
+        { "target": "tb303A.resonance", "from": 0.86, "to": 0.95, "curve": "linear" },
+        { "target": "tb303A.drive", "from": 0.48, "to": 0.72, "curve": "linear" },
+        { "target": "tb303B.level", "from": 0.12, "to": 0.42, "curve": "linear" },
+        { "target": "drums.level", "from": 0.88, "to": 0.96, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Acid Drop",
+      "bars": 8,
+      "tb303A": "W4",
+      "tb303B": "S2",
+      "drums": "R4",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 4400, "to": 1650, "curve": "exp" },
+        { "target": "tb303A.resonance", "from": 0.94, "to": 0.86, "curve": "linear" },
+        { "target": "tb303A.drive", "from": 0.7, "to": 0.56, "curve": "linear" },
+        { "target": "tb303B.cutoff", "from": 820, "to": 1900, "curve": "exp" },
+        { "target": "tb303B.level", "from": 0.42, "to": 0.52, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Void Break",
+      "bars": 4,
+      "tb303A": "W5",
+      "tb303B": null,
+      "drums": null,
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 220, "to": 1750, "curve": "exp" },
+        { "target": "tb303A.resonance", "from": 0.78, "to": 0.93, "curve": "linear" },
+        { "target": "tb303A.level", "from": 0.3, "to": 0.54, "curve": "linear" },
+        { "target": "tb303A.delayMix", "from": 0.36, "to": 0.48, "curve": "linear" },
+        { "target": "tb303A.drive", "from": 0.24, "to": 0.44, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Higher State Peak",
+      "bars": 8,
+      "tb303A": "W4",
+      "tb303B": "S2",
+      "drums": "R4",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 1750, "to": 5200, "curve": "exp" },
+        { "target": "tb303A.resonance", "from": 0.88, "to": 0.96, "curve": "linear" },
+        { "target": "tb303A.drive", "from": 0.56, "to": 0.76, "curve": "linear" },
+        { "target": "tb303B.cutoff", "from": 1200, "to": 2600, "curve": "exp" },
+        { "target": "tb303A.level", "from": 0.78, "to": 0.86, "curve": "linear" },
+        { "target": "drums.level", "from": 0.88, "to": 0.94, "curve": "linear" }
+      ]
+    }
+  ]
+}

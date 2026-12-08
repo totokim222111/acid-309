@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ACID-309 · 블라인드 A/B/C/D 청음실</title>
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/ab-test/ab-test.css">
+</head>
+<body>
+  <div class="arena-shell">
+    <header class="topbar" aria-label="청음실 상단 바">
+      <div class="brand-group">
+        <a class="brand-home" href="/" title="ACID-309 스튜디오로 돌아가기">
+          <span class="brand-led" aria-hidden="true"></span>
+          <span class="brand-title">ACID-309</span>
+        </a>
+        <span class="topbar-sep" aria-hidden="true">/</span>
+        <h1 class="page-title">블라인드 A/B/C/D 청음실</h1>
+      </div>
+
+      <div class="round-switcher" id="roundSwitcher" role="tablist" aria-label="테스트 라운드 선택"></div>
+
+      <div class="topbar-actions">
+        <a class="hw-btn" href="/">LLM 작곡(V4)</a>
+        <a class="hw-btn" href="/live/" data-node-only>303·909</a>
+        <button id="btnResetVotes" class="hw-btn" type="button">평가 초기화</button>
+        <button id="btnReveal" class="hw-btn hw-btn-accent" type="button" aria-pressed="false">정체 공개</button>
+      </div>
+    </header>
+
+    <main class="arena-main">
+      <!-- Genre Selector -->
+      <nav class="genre-tabs" id="genreTabs" role="tablist" aria-label="비교 장르 선택"></nav>
+
+      <!-- Mastering Monitor Console -->
+      <section class="console-rack" aria-label="동기화 비교 플레이어">
+        <div class="oled-bay">
+          <div class="oled-head">
+            <div class="oled-meta">
+              <strong id="genreTitle" class="oled-title">로딩 중…</strong>
+              <span id="genreSpec" class="oled-sub mono"></span>
+            </div>
+            <div class="oled-controls">
+              <button id="btnPlay" class="oled-btn oled-btn-play" type="button" disabled>
+                <span class="led-dot" aria-hidden="true"></span>
+                <span id="btnPlayText">재생</span>
+              </button>
+              <button id="btnStop" class="oled-btn" type="button" disabled>정지</button>
+              <button id="btnLoop" class="oled-btn is-on" type="button" aria-pressed="true" title="16마디 구간 반복">루프</button>
+              <button id="btnNorm" class="oled-btn is-on" type="button" aria-pressed="true" title="4개 엔진의 체감 음량을 동일하게 보정해 음량 편향을 제거합니다">음량 보정 ON</button>
+            </div>
+          </div>
+
+          <div class="scope-row">
+            <canvas id="scopeCanvas" class="scope-canvas" width="960" height="92" aria-label="실시간 오디오 파형 및 스펙트럼"></canvas>
+            <div class="vu-meters" aria-hidden="true">
+              <div class="vu-col"><div class="vu-bar"><div id="vuL" class="vu-fill"></div></div><span class="mono">L</span></div>
+              <div class="vu-col"><div class="vu-bar"><div id="vuR" class="vu-fill"></div></div><span class="mono">R</span></div>
+            </div>
+          </div>
+
+          <div class="timeline-row">
+            <span id="timeCur" class="mono time-read">00:00.0</span>
+            <div id="seekBar" class="seek-bar" role="slider" tabindex="0" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="seek-section seek-build"><span>빌드 1–4마디</span></div>
+              <div class="seek-section seek-drop"><span>드롭 · 피크 5–16마디</span></div>
+              <div id="seekFill" class="seek-fill"></div>
+              <div id="seekHead" class="seek-head"></div>
+            </div>
+            <span id="timeDur" class="mono time-read">00:00.0</span>
+          </div>
+
+          <div class="oled-foot">
+            <span id="loadStatus" class="mono status-msg">오디오 버퍼 로딩 중…</span>
+            <span class="mono key-hints">단축키: <kbd>Space</kbd> 재생/정지 · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> A/B/C/D 즉시 전환</span>
+          </div>
+        </div>
+
+        <!-- Synchronized A / B / C / D Pads -->
+        <div class="slot-grid" id="slotGrid" role="group" aria-label="A B C D 엔진 즉시 전환 및 블라인드 평가"></div>
+      </section>
+
+      <!-- Reveal & Scorecard Drawer (Visible after clicking 정체 공개) -->
+      <section id="revealPanel" class="reveal-panel" hidden aria-label="블라인드 테스트 정체 공개 및 점수표">
+        <div class="reveal-head">
+          <h2>정체 공개 · 종합 비교표</h2>
+          <p id="revealSummary" class="reveal-summary"></p>
+        </div>
+        <div class="table-wrap">
+          <table class="score-table" id="scoreTable">
+            <thead id="scoreHead">
+              <tr>
+                <th>엔진</th>
+                <th>GitHub</th>
+                <th>라이선스</th>
+                <th>합성 구조</th>
+                <th>장르 1</th>
+                <th>장르 2</th>
+                <th>장르 3</th>
+                <th>평균 별점</th>
+                <th>최고 픽</th>
+                <th>원본 LUFS / dBTP</th>
+              </tr>
+            </thead>
+            <tbody id="scoreBody"></tbody>
+          </table>
+        </div>
+        <p class="reveal-footnote">
+          * 네 엔진 모두 동일 BPM·조성·16마디(4마디 빌드 + 12마디 드롭/피크) 기준으로 각 엔진의 기본 신스·드럼·이펙트를 최대한 활용해 렌더링했습니다.
+          `음량 보정 ON`에서는 재생 시점의 LUFS 편차를 실시간 게인으로 맞춰 순수 음색·그루브·편곡만 비교할 수 있습니다.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <script src="/ab-test/ab-test.js" type="module"></script>
+</body>
+</html>

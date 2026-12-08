@@ -1,0 +1,20 @@
+{
+  "name": "acid309",
+  "version": "4.0.0",
+  "description": "ACID-309 v4 — Open-source JSON LLM Composition Studio powered by openDAW Rust/WASM and SpessaSynth GeneralUser-GS.sf2",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "homepage": "https://acid309.pages.dev/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/totokim222111/acid-309.git"
+  },
+  "engines": { "node": ">=22.0.0" },
+  "bin": { "acid309": "./bin/acid309.js" },
+  "scripts": {
+    "start": "node bin/acid309.js serve",
+    "test": "node --test",
+    "mcp": "node src/mcp/mcp-server.js",
+    "build:pages": "node scripts/build-pages-dist.mjs"
+  }
+}

@@ -1,0 +1,12 @@
+/renders/
+/.acid309-test-*/
+/.v4-preview/
+/dist-pages/
+/node_modules/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example

@@ -1,0 +1,325 @@
+{
+  "version": "acid309.song.v1",
+  "title": "Josh Wink Acid 140",
+  "bpm": 140,
+  "swing": 0.54,
+  "key": "F",
+  "scale": "phrygian",
+  "mix": {
+    "sidechain": 0.68,
+    "width": 1.24,
+    "glue": 0.54
+  },
+  "tb303A": {
+    "waveform": "saw",
+    "cutoff": 220,
+    "resonance": 0.88,
+    "envMod": 0.86,
+    "decay": 0.28,
+    "accent": 0.95,
+    "drive": 0.74,
+    "driveMode": "fuzz",
+    "lfoRate": 8,
+    "lfoDepth": 0.08,
+    "delayMix": 0.16,
+    "delayTimeSteps": 3,
+    "delayFeedback": 0.4,
+    "level": 0.84,
+    "pan": -0.03
+  },
+  "tb303B": {
+    "waveform": "square",
+    "cutoff": 900,
+    "resonance": 0.78,
+    "envMod": 0.56,
+    "decay": 0.2,
+    "accent": 0.8,
+    "drive": 0.64,
+    "driveMode": "overdrive",
+    "lfoRate": 6,
+    "lfoDepth": 0.08,
+    "delayMix": 0.34,
+    "delayTimeSteps": 3,
+    "delayFeedback": 0.5,
+    "level": 0.2,
+    "pan": 0.28
+  },
+  "pad": {
+    "preset": "ravePad",
+    "cutoff": 2200,
+    "resonance": 0.28,
+    "attack": 0.06,
+    "release": 1.1,
+    "detune": 0.68,
+    "chorusMix": 0.82,
+    "reverbMix": 0.8,
+    "level": 0.44,
+    "pan": 0.04
+  },
+  "drums": {
+    "kit": "909-sp1200",
+    "level": 0.8,
+    "reverb": 0.22,
+    "punch": 0.68,
+    "bd": { "level": 0.94, "tune": -1, "decay": 0.25, "tone": 0.58 },
+    "sd": { "level": 0.84, "tune": 1, "decay": 0.22, "tone": 0.7, "snappy": 0.84 },
+    "ch": { "level": 0.6, "tone": 0.7, "decay": 0.06 },
+    "oh": { "level": 0.68, "decay": 0.26, "tone": 0.68 },
+    "cp": { "level": 0.7, "tone": 0.64 },
+    "rs": { "level": 0.48, "tone": 0.68 }
+  },
+  "patterns": {
+    "tb303": {
+      "W1": { "steps": "F2! . . F2~ F3 . . C3! . F2~ Gb2 . . F2! Ab2 ." },
+      "W2": { "steps": "F2! . F2~ F3! . . Gb2!~ F2 C3! . Ab2~ F2 . Eb3!~ C3 ." },
+      "W3": { "steps": "F2! . F2~ F3! . Gb3!~ F3 . C3!~ Ab2 . F2~ F3! . Eb3~ C3" },
+      "W4": { "steps": "F2! . F3!~ Gb3! . F3!~ C3 . Ab2!~ F2 . F3!~ Eb3 . C3!~ Gb2" },
+      "W5": { "steps": "F2! . F3!~ Gb3! . F3!~ C3 . Ab2!~ F3! . Eb3!~ C3 . Gb2!~ F2*2" },
+      "W6": { "steps": "F2 . . . Gb2~ F2 . . C3!~ Eb3 . . . Ab2~ Gb2 ." },
+      "E1": { "steps": ". . . . . . Gb2!~ F2 . . . . . . . ." },
+      "E2": { "steps": ". . . . . . Gb2!~ F2 . . . . C3!~ Bb2 . ." }
+    },
+    "pad": {
+      "P1": { "steps": "F4+Ab4+C5 - - - - - - - - - - - Gb4+Bb4+Db5 - - -" },
+      "P2": { "steps": "F4+Ab4+C5 - - - - - - - Gb4+Bb4+Db5 - - - Eb4+Gb4+Bb4 - - -" },
+      "P3": { "steps": "F4+Ab4+C5! - - - - - - - Gb4+Bb4+Db5! - - - Eb4+Gb4+Bb4 - - -" },
+      "P4": { "steps": "F3+Ab3+C4+Eb4 - - - - - - - Db4+F4+Ab4+C5 - - - - - - -" }
+    },
+    "drums": {
+      "BK1": {
+        "tracks": {
+          "bd": "X.........x..x..",
+          "sd": "....X..g.g..X..g",
+          "ch": "xoxoxoxoxoxoxoxo",
+          "oh": "..o...o...o...x.",
+          "rs": ".......o.....o.."
+        }
+      },
+      "BK2": {
+        "tracks": {
+          "bd": "X..o......X..x..",
+          "sd": "....X..g.g..X..g",
+          "ch": "XoxoxoxxXoxoxoxx",
+          "oh": "..x...o...x...X.",
+          "cp": "....x.......x...",
+          "rs": "...o.......o...."
+        }
+      },
+      "BK3": {
+        "tracks": {
+          "bd": "X..x......X..x.o",
+          "sd": "....X..g.g..X..r",
+          "ch": "XoxxXoxxXoxxXoxx",
+          "oh": "..X...x...X...X.",
+          "cp": "....X.......X...",
+          "rs": "..o....o..o....o"
+        }
+      },
+      "BK4": {
+        "tracks": {
+          "bd": "X...x..oX....x..",
+          "sd": "....X..g.g..X..g",
+          "ch": "XoxxXoxxXoxxXoxx",
+          "oh": "..X...x...X...X.",
+          "cp": "....X.......X...",
+          "rs": ".......o.......o"
+        }
+      },
+      "BK5": {
+        "tracks": {
+          "sd": ".......g.......r",
+          "ch": "x.o.x.o.x.o.x.or",
+          "oh": "..............o.",
+          "rs": "....o.......o..."
+        }
+      },
+      "BK6": {
+        "tracks": {
+          "bd": "X..o..x.X....x.o",
+          "sd": "....X..g.g..X..g",
+          "ch": "XxxoXxxoXxxoXxxo",
+          "oh": "..X...X...X...X.",
+          "cp": "....X.......X...",
+          "rs": "...o......o....o"
+        }
+      }
+    }
+  },
+  "arrangement": [
+    {
+      "name": "Philly Break Intro",
+      "bars": 8,
+      "tb303A": "W1",
+      "tb303B": null,
+      "pad": null,
+      "drums": "BK1",
+      "tb303ADriveMode": "classic",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 180, "to": 480, "curve": "exp" },
+        { "target": "tb303A.resonance", "from": 0.76, "to": 0.86, "curve": "linear" },
+        { "target": "tb303A.drive", "from": 0.14, "to": 0.42, "curve": "linear" },
+        { "target": "tb303A.level", "from": 0.34, "to": 0.52, "curve": "linear" },
+        { "target": "tb303A.lfoDepth", "from": 0, "to": 0.08, "curve": "linear" },
+        { "target": "drums.level", "from": 0.54, "to": 0.7, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Hypnotic Acid Lock",
+      "bars": 12,
+      "tb303A": "W2",
+      "tb303B": "E1",
+      "pad": "P1",
+      "drums": "BK2",
+      "tb303ADriveMode": "overdrive",
+      "padPreset": "junoStrings",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 480, "to": 1250, "curve": "exp" },
+        { "target": "tb303A.resonance", "from": 0.86, "to": 0.91, "curve": "linear" },
+        { "target": "tb303A.drive", "from": 0.42, "to": 0.68, "curve": "linear" },
+        { "target": "tb303A.lfoDepth", "from": 0.08, "to": 0.18, "curve": "linear" },
+        { "target": "pad.level", "from": 0.1, "to": 0.36, "curve": "linear" },
+        { "target": "pad.cutoff", "from": 800, "to": 2100, "curve": "exp" }
+      ]
+    },
+    {
+      "name": "Floating Consciousness",
+      "bars": 12,
+      "tb303A": "W2",
+      "tb303B": "E1",
+      "pad": "P2",
+      "drums": "BK2",
+      "tb303ADriveMode": "overdrive",
+      "padPreset": "ravePad",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 1250, "to": 1950, "curve": "exp" },
+        { "target": "tb303A.lfoDepth", "from": 0.16, "to": 0.24, "curve": "linear" },
+        { "target": "pad.cutoff", "from": 1900, "to": 3600, "curve": "exp" },
+        { "target": "pad.level", "from": 0.36, "to": 0.46, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Acid Mutation Build",
+      "bars": 12,
+      "tb303A": "W3",
+      "tb303B": "E2",
+      "pad": "P2",
+      "drums": "BK3",
+      "tb303ADriveMode": "fuzz",
+      "padPreset": "ravePad",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 1400, "to": 4600, "curve": "exp" },
+        { "target": "tb303A.resonance", "from": 0.9, "to": 0.97, "curve": "linear" },
+        { "target": "tb303A.drive", "from": 0.64, "to": 0.94, "curve": "linear" },
+        { "target": "tb303A.level", "from": 0.62, "to": 0.82, "curve": "linear" },
+        { "target": "tb303A.lfoDepth", "from": 0.18, "to": 0.36, "curve": "linear" },
+        { "target": "tb303A.lfoRate", "from": 7, "to": 12, "curve": "exp" },
+        { "target": "drums.level", "from": 0.7, "to": 0.82, "curve": "linear" },
+        { "target": "drums.punch", "from": 0.62, "to": 0.76, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "First Acid Scream",
+      "bars": 16,
+      "tb303A": "W4",
+      "tb303B": "E2",
+      "pad": "P3",
+      "drums": "BK4",
+      "tb303ADriveMode": "fuzz",
+      "padPreset": "ravePad",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 4400, "to": 2100, "curve": "exp" },
+        { "target": "tb303A.resonance", "from": 0.96, "to": 0.93, "curve": "linear" },
+        { "target": "tb303A.drive", "from": 0.94, "to": 0.88, "curve": "linear" },
+        { "target": "tb303A.level", "from": 0.8, "to": 0.84, "curve": "linear" },
+        { "target": "tb303A.lfoDepth", "from": 0.28, "to": 0.38, "curve": "linear" },
+        { "target": "tb303A.lfoRate", "from": 9, "to": 12, "curve": "linear" },
+        { "target": "pad.cutoff", "from": 2400, "to": 4200, "curve": "exp" },
+        { "target": "pad.level", "from": 0.4, "to": 0.46, "curve": "linear" },
+        { "target": "drums.level", "from": 0.78, "to": 0.82, "curve": "linear" },
+        { "target": "mix.sidechain", "from": 0.66, "to": 0.74, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Void Suspension Break",
+      "bars": 10,
+      "tb303A": "W6",
+      "tb303B": null,
+      "pad": "P4",
+      "drums": "BK5",
+      "tb303ADriveMode": "classic",
+      "padPreset": "junoStrings",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 210, "to": 2000, "curve": "exp" },
+        { "target": "tb303A.resonance", "from": 0.78, "to": 0.94, "curve": "linear" },
+        { "target": "tb303A.drive", "from": 0.14, "to": 0.68, "curve": "linear" },
+        { "target": "tb303A.level", "from": 0.2, "to": 0.48, "curve": "linear" },
+        { "target": "tb303A.lfoDepth", "from": 0.04, "to": 0.32, "curve": "linear" },
+        { "target": "pad.reverbMix", "from": 0.76, "to": 0.94, "curve": "linear" },
+        { "target": "pad.cutoff", "from": 1000, "to": 4000, "curve": "exp" },
+        { "target": "pad.level", "from": 0.34, "to": 0.5, "curve": "linear" },
+        { "target": "drums.level", "from": 0.28, "to": 0.5, "curve": "linear" },
+        { "target": "mix.sidechain", "from": 0.12, "to": 0.34, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Tweekin Tension Build",
+      "bars": 10,
+      "tb303A": "W4",
+      "tb303B": "E2",
+      "pad": "P2",
+      "drums": "BK3",
+      "tb303ADriveMode": "overdrive",
+      "padPreset": "ravePad",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 1800, "to": 5600, "curve": "exp" },
+        { "target": "tb303A.resonance", "from": 0.92, "to": 0.99, "curve": "linear" },
+        { "target": "tb303A.drive", "from": 0.76, "to": 1, "curve": "linear" },
+        { "target": "tb303A.level", "from": 0.66, "to": 0.86, "curve": "linear" },
+        { "target": "tb303A.lfoDepth", "from": 0.24, "to": 0.46, "curve": "linear" },
+        { "target": "tb303A.lfoRate", "from": 7, "to": 15, "curve": "exp" },
+        { "target": "drums.level", "from": 0.72, "to": 0.84, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Higher State Climax",
+      "bars": 18,
+      "tb303A": "W5",
+      "tb303B": "E2",
+      "pad": "P3",
+      "drums": "BK6",
+      "tb303ADriveMode": "fuzz",
+      "padPreset": "ravePad",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 5200, "to": 2400, "curve": "exp" },
+        { "target": "tb303A.resonance", "from": 0.99, "to": 0.95, "curve": "linear" },
+        { "target": "tb303A.drive", "from": 1, "to": 0.94, "curve": "linear" },
+        { "target": "tb303A.level", "from": 0.86, "to": 0.8, "curve": "linear" },
+        { "target": "tb303A.lfoDepth", "from": 0.44, "to": 0.26, "curve": "linear" },
+        { "target": "tb303A.lfoRate", "from": 14, "to": 9, "curve": "linear" },
+        { "target": "pad.cutoff", "from": 4200, "to": 2800, "curve": "exp" },
+        { "target": "pad.level", "from": 0.44, "to": 0.38, "curve": "linear" },
+        { "target": "drums.level", "from": 0.82, "to": 0.76, "curve": "linear" },
+        { "target": "mix.sidechain", "from": 0.72, "to": 0.64, "curve": "linear" }
+      ]
+    },
+    {
+      "name": "Fade Into Dawn",
+      "bars": 8,
+      "tb303A": "W1",
+      "tb303B": null,
+      "pad": "P1",
+      "drums": "BK1",
+      "tb303ADriveMode": "classic",
+      "padPreset": "junoStrings",
+      "automation": [
+        { "target": "tb303A.cutoff", "from": 1900, "to": 200, "curve": "exp" },
+        { "target": "tb303A.resonance", "from": 0.86, "to": 0.72, "curve": "linear" },
+        { "target": "tb303A.drive", "from": 0.64, "to": 0.12, "curve": "linear" },
+        { "target": "tb303A.level", "from": 0.54, "to": 0.32, "curve": "linear" },
+        { "target": "tb303A.lfoDepth", "from": 0.2, "to": 0, "curve": "linear" },
+        { "target": "pad.cutoff", "from": 2200, "to": 680, "curve": "exp" },
+        { "target": "drums.level", "from": 0.7, "to": 0.4, "curve": "linear" }
+      ]
+    }
+  ]
+}
