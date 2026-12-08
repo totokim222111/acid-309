@@ -9,7 +9,7 @@ import wave
 from pathlib import Path
 import numpy as np
 
-ROOT = Path(r"E:\AG_Dev_E\acid-309")
+ROOT = Path(__file__).resolve().parent.parent
 OUT_FILE = ROOT / "src" / "dsp" / "tr909-samples.js"
 
 KITS = {

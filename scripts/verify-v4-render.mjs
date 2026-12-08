@@ -9,14 +9,14 @@ import { startHttpServer } from '../src/server/http-server.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const output = resolve(root, '.v4-preview');
-const launcher = 'D:/CodexData/Home/browser-isolation/BrowserStation.exe';
+const launcher = process.env.ACID309_BROWSER_LAUNCHER || '';
 const chrome = resolve(process.env.ACID309_V4_CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe');
 const sampleRate = 48000;
 
 async function openDebugger(profile, origin, child) {
   const portFile = join(profile, 'DevToolsActivePort');
   for (let attempt = 0; attempt < 150; attempt++) {
-    if (child.exitCode !== null || child.signalCode) throw new Error(`BrowserStation exited (${child.exitCode ?? child.signalCode}).`);
+    if (child.exitCode !== null || child.signalCode) throw new Error(`Headless browser exited (${child.exitCode ?? child.signalCode}).`);
     try {
       const [port] = (await readFile(portFile, 'utf8')).trim().split(/\r?\n/);
       const targets = await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(1000) }).then((res) => res.json());
@@ -25,7 +25,7 @@ async function openDebugger(profile, origin, child) {
     } catch {}
     await sleep(200);
   }
-  throw new Error('BrowserStation Chromium debugger did not become ready.');
+  throw new Error('Chromium debugger did not become ready.');
 }
 
 async function connect(ws) {
@@ -101,17 +101,19 @@ await mkdir(output, { recursive: true });
 const profile = await mkdtemp(join(output, 'chromium-'));
 const server = await startHttpServer({ port: 0, host: '127.0.0.1' });
 const origin = `http://127.0.0.1:${server.address().port}`;
-const browser = spawn(launcher, [chrome, '--headless=new', '--disable-extensions', '--disable-background-networking',
+const chromeArgs = ['--headless=new', '--disable-extensions', '--disable-background-networking',
   '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--no-first-run', '--no-default-browser-check',
-  '--disable-gpu', '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${profile}`, `${origin}/v4/test-harness.html`],
-{ windowsHide: true, stdio: ['ignore', 'ignore', 'inherit'] });
+  '--disable-gpu', '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${profile}`, `${origin}/v4/test-harness.html`];
+const browser = launcher
+  ? spawn(launcher, [chrome, ...chromeArgs], { windowsHide: true, stdio: ['ignore', 'ignore', 'inherit'] })
+  : spawn(chrome, chromeArgs, { windowsHide: true, stdio: ['ignore', 'ignore', 'inherit'] });
 const browserExit = once(browser, 'exit');
 browserExit.catch(() => {});
 let socket;
 let cdp;
 try {
   socket = await Promise.race([openDebugger(profile, origin, browser), browserExit.then(([code]) => {
-    throw new Error(`BrowserStation exited (${code}).`);
+    throw new Error(`Headless browser exited (${code}).`);
   })]);
   cdp = await connect(socket);
   await cdp('Runtime.enable');

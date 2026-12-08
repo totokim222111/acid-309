@@ -23,7 +23,7 @@ import { buildFeedbackPrompt, extractJsonFromText, validateAndNormalizeV4Song } 
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const DIST_PAGES = path.join(ROOT, 'dist-pages');
-const RENDER_SCRIPT = 'D:/CodexData/Home/skills/acid309-music/scripts/render_acid309.py';
+const RENDER_SCRIPT = process.env.ACID309_RENDER_SCRIPT || path.join(ROOT, 'scripts', 'render-v4-headless.py');
 
 const SERVER_INFO = { name: 'acid309', version: '4.1.0' };
 

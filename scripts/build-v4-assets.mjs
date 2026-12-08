@@ -4,7 +4,10 @@ import { delimiter, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const sources = process.env.ACID309_V4_VENDOR_SOURCE ?? 'E:/AG_Dev_E/acid309-abcd-lab/clones-r2';
+const sources = process.env.ACID309_V4_VENDOR_SOURCE;
+if (!sources) {
+  throw new Error('Set ACID309_V4_VENDOR_SOURCE to the directory containing opendaw/ and sf2/ build trees.');
+}
 const openDawModules = join(sources, 'opendaw', 'node_modules');
 const sf2Modules = join(sources, 'sf2', 'node_modules');
 const wasmDist = join(openDawModules, '@opendaw', 'studio-core-wasm', 'dist');

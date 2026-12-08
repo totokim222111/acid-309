@@ -53,10 +53,51 @@ npm run build:pages
 
 ---
 
+## 로컬 오프라인 MCP 서버 (`acid309`, 3개 툴)
+
+AI 코딩 에이전트(**Claude Code · Claude Desktop · Codex · Antigravity**)가 웹에 직접 접속하지 않고도 `acid309.v4` JSON을 검증하고 **192kbps MP3 · 48kHz WAV · MIDI · `.od`** 파일을 로컬에 바로 생성할 수 있는 초경량 stdio MCP 서버([bin/acid309-v4-mcp.mjs](bin/acid309-v4-mcp.mjs))가 포함돼 있습니다.
+
+- **대기 리소스**: CPU `0%`, RAM 약 `30~45 MB` (렌더 시에만 임시 로컬 서버 + 헤드리스 Chromium 기동 후 즉시 해제)
+- **사전 준비 (1회)**:
+  ```bash
+  npm run build:pages          # 100% 오프라인 렌더용 dist-pages/ 생성
+  pip install playwright       # Python Playwright (Chromium 자동 탐색)
+  ```
+- **제공 툴 3개**:
+  | 툴 이름 | 기능 |
+  | :--- | :--- |
+  | `acid309_spec` | 최신 `acid309.v4` 작곡 규격(`compose`), 자연어 수정 요청문(`revise`), 샘플 A/B/C JSON(`preset`) 조회 |
+  | `acid309_validate` | JSON 문자열 `<5 ms` 오프라인 검증·정규화 및 한국어 수정 피드백 반환 |
+  | `acid309_render` | 로컬 `dist-pages/`(오프라인 기본) 또는 `acid309.pages.dev`에서 MP3·WAV·MIDI·`.od` 렌더링 |
+
+- **MCP 등록 예시 (Claude / Antigravity JSON)**:
+  ```json
+  {
+    "mcpServers": {
+      "acid309": {
+        "command": "node",
+        "args": ["/path/to/acid-309/bin/acid309-v4-mcp.mjs"]
+      }
+    }
+  }
+  ```
+- **MCP 등록 예시 (Codex `config.toml`)**:
+  ```toml
+  [mcp_servers.acid309]
+  command = "node"
+  args = ["/path/to/acid-309/bin/acid309-v4-mcp.mjs"]
+  startup_timeout_sec = 25
+  tool_timeout_sec = 180
+  ```
+
+---
+
 ## 디렉터리 구조
 
+- `bin/acid309-v4-mcp.mjs` — 초경량 3툴 로컬 오프라인 stdio MCP 서버 (`acid309_spec`, `acid309_validate`, `acid309_render`)
+- `scripts/render-v4-headless.py` — MCP·CLI 공용 헤드리스 Playwright 렌더러 (`dist-pages/` 오프라인 우선)
 - `src/v4/` — `acid309.v4` 카탈로그, 스키마·검증기, LLM 프롬프트 생성기, 대표 샘플·프리셋, 듀얼 엔진 컴파일러, WAV/MP3/MIDI 내보내기
 - `public/` — V4 메인 UI (`index.html`, `v4/`), V3 303·909 라이브 편집기 (`live/`)
 - `scripts/build-pages-dist.mjs` — Cloudflare Pages 정적 배포 번들 생성기 (SF2 16 MiB 무손실 분할 + `_headers`)
 - `src/server/` — 로컬/Docker 실행용 무의존 HTTP 서버 (`COOP`/`COEP`, V3 API, MCP)
-- `tests/` — 스키마·컴파일러·WAV·MIDI·HTTP·V3 DSP 자동 테스트
+- `tests/` — 스키마·컴파일러·WAV·MP3·MIDI·MCP·HTTP·V3 DSP 자동 테스트

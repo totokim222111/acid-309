@@ -155,7 +155,9 @@ test('WAV export interleaves 16/24-bit PCM and mastering detects non-finite audi
 test('real SpessaSynth and GeneralUser GS render a 2-bar clip above -30 dB RMS without NaN', async (t) => {
   const { existsSync } = await import('node:fs');
   const candidates = [
-    join(process.env.ACID309_V4_VENDOR_SOURCE ?? 'E:/AG_Dev_E/acid309-abcd-lab/clones-r2', 'sf2/node_modules/spessasynth_core/dist/index.js'),
+    ...(process.env.ACID309_V4_VENDOR_SOURCE
+      ? [join(process.env.ACID309_V4_VENDOR_SOURCE, 'sf2/node_modules/spessasynth_core/dist/index.js')]
+      : []),
     new URL('../node_modules/spessasynth_core/dist/index.js', import.meta.url),
   ];
   const spessaPath = candidates.find((p) => existsSync(p));

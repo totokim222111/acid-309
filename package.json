@@ -10,11 +10,15 @@
     "url": "https://github.com/totokim222111/acid-309.git"
   },
   "engines": { "node": ">=22.0.0" },
-  "bin": { "acid309": "./bin/acid309.js" },
+  "bin": {
+    "acid309": "./bin/acid309.js",
+    "acid309-v4-mcp": "./bin/acid309-v4-mcp.mjs"
+  },
   "scripts": {
     "start": "node bin/acid309.js serve",
     "test": "node --test",
-    "mcp": "node src/mcp/mcp-server.js",
+    "mcp": "node bin/acid309-v4-mcp.mjs",
+    "mcp:v3": "node src/mcp/mcp-server.js",
     "build:pages": "node scripts/build-pages-dist.mjs"
   }
 }
